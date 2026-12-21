@@ -1,58 +1,93 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Gestion des laboratoires pédagogiques
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application web de gestion des laboratoires pédagogiques de l'INSTI LOKOSSA (année académique 2026-2027).
+Elle remplace les cahiers papier par un inventaire numérique du matériel et des consommables, le suivi des
+travaux pratiques, des incidents (pertes, pannes) et des utilisateurs, avec des droits d'accès par rôle et par périmètre.
 
-## About Laravel
+- Encadreur : Dr KONNON
+- Chef de projet : LADANY Hamdiyath
+- Équipe : LADANY Hamdiyath, BOSSA Ignace, BOKO Cédric, ATTEKA Ezéckiel, AZOKPOTA Jéconias
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Documents de référence
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Les cahiers des charges **fonctionnel** et **technique** font foi. Le cahier des charges V3.0 n'est plus à jour
+(rôles, états des incidents, périmètre). En cas de contradiction, ce sont les deux premiers qui l'emportent.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Technologies
 
-## Learning Laravel
+| Élément | Choix |
+|---|---|
+| Framework | Laravel 13, PHP 8.4 |
+| Base de données | SQLite en développement, PostgreSQL 16 en production |
+| API | JSON sous `/api`, authentification par Laravel Sanctum |
+| Interface | Blade, Tailwind CSS, Vite |
+| Fichiers Excel | OpenSpout |
+| Qualité | PHPUnit (tests), Laravel Pint (style de code) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Prérequis
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.4 avec les extensions : pdo, pdo_sqlite, pdo_pgsql, mbstring, openssl, tokenizer, xml, ctype, json, bcmath, fileinfo, gd
+- Composer 2
+- Node.js et npm
+- Git
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation (nouveau membre)
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/Hamdiyath/gestion-laboratoires.git
+cd gestion-laboratoires
+git switch develop
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+
+npm install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Le fichier `.env` est personnel : il n'est jamais envoyé sur GitHub. Ne mettez aucun secret dans `.env.example`.
 
-## Contributing
+## Commandes utiles
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Commande | Rôle |
+|---|---|
+| `php artisan serve` | Lance le serveur local |
+| `npm run dev` | Lance Vite pour les ressources front-end |
+| `php artisan test` | Lance les tests |
+| `vendor/bin/pint --test` | Vérifie le style du code sans le modifier |
+| `vendor/bin/pint` | Corrige le style du code |
+| `php artisan migrate` | Exécute les migrations en attente |
+| `php artisan migrate:fresh` | Recrée toute la base (développement uniquement, jamais en production) |
 
-## Code of Conduct
+## Règles Git de l'équipe
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- `main` : version stable et livrable. Personne n'y pousse directement.
+- `develop` : assemblage du travail de l'équipe. Personne n'y pousse directement.
+- Une branche par sujet, créée depuis `develop`, avec un préfixe :
+  `feature/` (fonctionnalité), `fix/` (correction), `chore/` (tâche technique), `docs/` (documentation).
+  Exemple : `feature/m1-m2-comptes`.
+- Toute fusion passe par une pull request vers `develop`, avec la relecture d'un autre membre
+  et la validation du testeur.
+- Messages de commit : `feat:`, `fix:`, `chore:`, `docs:`, `test:` suivis d'un résumé court.
+- Avant d'ouvrir une pull request : `php artisan test` et `vendor/bin/pint --test` doivent réussir.
 
-## Security Vulnerabilities
+## Structure du code
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Application monolithique modulaire : chaque type de fichier est rangé par domaine.
 
-## License
+| Dossier | Contenu |
+|---|---|
+| `app/Http/Controllers/<Domaine>` | Contrôleurs (Auth, Accounts, Referentials, Audit, ...) |
+| `app/Http/Requests/<Domaine>` | Requêtes de validation |
+| `app/Services/<Domaine>` | Logique métier |
+| `app/Policies` | Politiques d'accès (rôle et périmètre) |
+| `app/Enums` | Énumérations (rôles, états) |
+| `app/Models` | Modèles |
+| `database/migrations` | Migrations |
+| `routes/api.php` | Routes de l'API |
+| `tests` | Tests unitaires et d'intégration |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Les noms de tables, de colonnes et de dossiers sont en anglais (snake_case pour la base).
+Les libellés visibles par l'utilisateur sont en français.
