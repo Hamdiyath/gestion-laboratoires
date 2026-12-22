@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('email', 190)->unique();
             $table->string('phone', 30)->nullable();
             $table->string('password');
-            $table->foreignId('department_id')->nullable()->constrained('departments')->restrictOnDelete();
+            $table->foreignId('department_id')->nullable()->index()->constrained('departments')->restrictOnDelete();
             $table->boolean('is_active')->default(true)->index();
             $table->boolean('must_change_password')->default(true);
             $table->timestamp('last_login_at')->nullable();
