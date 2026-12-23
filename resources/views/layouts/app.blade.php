@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Accueil') - Gestion des laboratoires</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-[#f4f7f5] text-sm text-slate-900">
+    @php
+        // Provisoire : à remplacer par les rôles du compte connecté (M1). Un compte peut en cumuler plusieurs.
+        $roles = ['head_of_laboratory'];
+
+        $all = ['head_of_department', 'head_of_laboratory', 'teacher', 'class_representative'];
+        $managers = ['head_of_department', 'head_of_laboratory'];
+        $menu = [
+            ['Tableau de bord', '/dashboard', $all],
+            ['Matériels', '#', ['head_of_department', 'head_of_laboratory', 'teacher']],
+            ['Consommables', '#', $all],
+            ['Travaux pratiques', '#', $all],
+            ['Incidents', '#', $all],
+            ['Rapports', '#', ['head_of_department', 'head_of_laboratory', 'class_representative']],
+            ['Consultation', '#', $all],
+            ['Administration', '#', ['technical_administrator']],
+        ];
+    @endphp
+
+    <header class="flex items-center gap-4 bg-[#0e3b2e] px-4 py-3 text-white md:px-9">
+        <img src="{{ asset('images/logo2.png') }}" alt="Logo UNSTIM" class="size-12 bg-white object-contain">
+        <div class="flex-1">
+            <p class="text-base font-bold md:text-lg">Gestion des laboratoires pédagogiques</p>
+            <p class="hidden text-xs text-emerald-100 md:block">INSTI-Lokossa · Institut National de Technologie Industrielle</p>
+        </div>
+        <img src="{{ asset('images/logo1.png') }}" alt="Logo INSTI" class="size-12 bg-white object-contain">
+    </header>
+
+    <nav aria-label="Menu principal" class="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-3 md:px-9">
+        @foreach($menu as [$label, $url, $allowed])
+            @if(array_intersect($roles, $allowed))
+                <a href="{{ $url === '#' ? '#' : url($url) }}"
+                   class="whitespace-nowrap border-b-4 px-4 py-3 {{ request()->is(ltrim($url, '/')) ? 'border-[#12805c] font-bold text-[#12805c]' : 'border-transparent text-slate-600' }}">{{ $label }}</a>
+            @endif
+        @endforeach
+    </nav>
+
+    <main class="p-4 md:px-9 md:py-6">@yield('content')</main>
+</body>
+</html>
