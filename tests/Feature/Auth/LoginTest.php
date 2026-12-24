@@ -135,7 +135,7 @@ class LoginTest extends TestCase
     public function test_la_deconnexion_ferme_la_session_et_est_journalisee(): void
     {
         $user = User::factory()->create();
-
+        /** @var User $user */
         $this->actingAs($user)->post('/logout')->assertRedirect('/login');
 
         $this->assertGuest();
