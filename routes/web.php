@@ -8,3 +8,4 @@ Route::get('/', function () {
 
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::view('/admin/users', 'admin.users.index')->name('admin.users.index');

@@ -8,20 +8,20 @@
 </head>
 <body class="min-h-screen bg-[#f4f7f5] text-sm text-slate-900">
     @php
-        // Provisoire : à remplacer par les rôles du compte connecté (M1). Un compte peut en cumuler plusieurs.
-        $roles = ['head_of_laboratory'];
+        // Rôles du compte connecté ; valeurs d'exemple tant que la connexion (M1) n'est pas reliée
+        $roles = auth()->user()?->roles->pluck('name')->all() ?? ['technical_admin', 'laboratory_head'];
 
-        $all = ['head_of_department', 'head_of_laboratory', 'teacher', 'class_representative'];
-        $managers = ['head_of_department', 'head_of_laboratory'];
+        $all = ['department_head', 'laboratory_head', 'teacher', 'class_head'];
+        $managers = ['department_head', 'laboratory_head'];
         $menu = [
             ['Tableau de bord', '/dashboard', $all],
-            ['Matériels', '#', ['head_of_department', 'head_of_laboratory', 'teacher']],
+            ['Matériels', '#', ['department_head', 'laboratory_head', 'teacher']],
             ['Consommables', '#', $all],
             ['Travaux pratiques', '#', $all],
             ['Incidents', '#', $all],
-            ['Rapports', '#', ['head_of_department', 'head_of_laboratory', 'class_representative']],
+            ['Rapports', '#', ['department_head', 'laboratory_head', 'class_head']],
             ['Consultation', '#', $all],
-            ['Administration', '#', ['technical_administrator']],
+            ['Administration', '/admin/users', ['technical_admin']],
         ];
     @endphp
 
@@ -38,7 +38,7 @@
         @foreach($menu as [$label, $url, $allowed])
             @if(array_intersect($roles, $allowed))
                 <a href="{{ $url === '#' ? '#' : url($url) }}"
-                   class="whitespace-nowrap border-b-4 px-4 py-3 {{ request()->is(ltrim($url, '/')) ? 'border-[#12805c] font-bold text-[#12805c]' : 'border-transparent text-slate-600' }}">{{ $label }}</a>
+                   class="whitespace-nowrap border-b-4 px-4 py-3 {{ request()->is(ltrim($url, '/').'*') ? 'border-[#12805c] font-bold text-[#12805c]' : 'border-transparent text-slate-600' }}">{{ $label }}</a>
             @endif
         @endforeach
     </nav>
