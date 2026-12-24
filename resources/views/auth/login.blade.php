@@ -28,7 +28,7 @@
                 <input type="password" name="password" autocomplete="current-password" minlength="8" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
 
-            <a href="#" class="mt-5 inline-block text-[#12805c]">Mot de passe oublié ?</a>
+            <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="mt-5 inline-block text-[#12805c]">Mot de passe oublié ?</a>
             {{-- À relier à l'authentification (M1) : method="POST", @csrf, type="submit" et messages d'erreur --}}
             <button type="button" class="mt-5 w-full rounded-lg bg-[#12805c] py-2.5 font-bold text-white">Se connecter</button>
         </form>
