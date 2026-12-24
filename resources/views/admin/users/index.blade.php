@@ -17,7 +17,7 @@
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold text-[#0e3b2e]">Utilisateurs</h1>
-    <button type="button" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Ajouter un utilisateur</button>
+    <a href="{{ url('/admin/users/create') }}" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Ajouter un utilisateur</a>
 </div>
 
 <form class="mb-4 flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4">
