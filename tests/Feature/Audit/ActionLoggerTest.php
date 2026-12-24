@@ -20,7 +20,7 @@ class ActionLoggerTest extends TestCase
     }
 
     public function test_l_utilisateur_connecte_et_l_identifiant_de_requete_sont_remplis(): void
-    {
+    {   /** @var User $user */
         $user = User::factory()->create();
         $this->actingAs($user);
 
