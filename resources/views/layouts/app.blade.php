@@ -18,7 +18,7 @@
             ['Laboratoires', '/admin/laboratories', $managers],
             ['Matériels', '#', ['department_head', 'laboratory_head', 'teacher']],
             ['Consommables', '#', $all],
-            ['Travaux pratiques', '#', $all],
+            ['Travaux pratiques', '/tp-sessions', $all],
             ['Incidents', '#', $all],
             ['Rapports', '#', ['department_head', 'laboratory_head', 'class_head']],
             ['Consultation', '#', $all],

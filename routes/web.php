@@ -11,3 +11,4 @@ Route::view('/dashboard', 'dashboard')->name('dashboard');
 Route::view('/admin/users', 'admin.users.index')->name('admin.users.index');
 Route::view('/admin/users/create', 'admin.users.create')->name('admin.users.create');
 require __DIR__.'/admin.php';
+require __DIR__.'/tp.php';
