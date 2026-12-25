@@ -25,7 +25,7 @@
                 <input type="email" name="email" autocomplete="username" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
             <label class="mt-5 block text-xs text-slate-500">Mot de passe
-                <input type="password" name="password" autocomplete="current-password" minlength="8" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                <input type="password" name="password" autocomplete="current-password" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
 
             <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="mt-5 inline-block text-[#12805c]">Mot de passe oublié ?</a>

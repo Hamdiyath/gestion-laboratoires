@@ -22,10 +22,10 @@
             <input type="hidden" name="token" value="{{ $token ?? 'exemple-token' }}">
             <input type="hidden" name="email" value="{{ $email ?? 'exemple@example.com' }}">
             <label class="mt-5 block text-xs text-slate-500">Nouveau mot de passe
-                <input type="password" name="password" autocomplete="new-password" minlength="8" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                <input type="password" name="password" autocomplete="new-password" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
             <label class="mt-5 block text-xs text-slate-500">Confirmer le mot de passe
-                <input type="password" name="password_confirmation" autocomplete="new-password" minlength="8" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                <input type="password" name="password_confirmation" autocomplete="new-password" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
             <button type="submit" class="mt-5 w-full rounded-lg bg-[#12805c] py-2.5 font-bold text-white">Enregistrer le mot de passe</button>
         </form>
