@@ -8,9 +8,9 @@
 <form class="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-5">
     <label class="text-xs text-slate-500">Du <input type="date" name="from" class="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"></label>
     <label class="text-xs text-slate-500">Au <input type="date" name="to" class="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"></label>
-    <button class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Rechercher</button>
-    <button type="button" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Exporter Excel</button>
-    <button type="button" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Exporter PDF</button>
+    <button class="rounded-lg border border-[#12805c] bg-white px-5 py-2 font-bold text-[#12805c] focus:bg-[#12805c] focus:text-white active:bg-[#12805c] active:text-white">Rechercher</button>
+    <button type="button" class="rounded-lg border border-[#12805c] bg-white px-5 py-2 font-bold text-[#12805c] focus:bg-[#12805c] focus:text-white active:bg-[#12805c] active:text-white">Exporter Excel</button>
+    <button type="button" class="rounded-lg border border-[#12805c] bg-white px-5 py-2 font-bold text-[#12805c] focus:bg-[#12805c] focus:text-white active:bg-[#12805c] active:text-white">Exporter PDF</button>
 </form>
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-5">
     <table class="w-full text-left">

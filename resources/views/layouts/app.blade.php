@@ -21,7 +21,8 @@
             ['Travaux pratiques', '/tp-sessions', $all],
             ['Incidents', '#', $all],
             ['Rapports', '#', ['department_head', 'laboratory_head', 'class_head']],
-            ['Consultation', '#', $all],
+            ['États de besoins', '/reports/needs', $managers],
+            ['Consultation', '/search', $all],
             ['Administration', '/admin/users', ['technical_admin']],
         ];
     @endphp
