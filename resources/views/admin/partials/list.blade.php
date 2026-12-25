@@ -22,7 +22,7 @@
                         <span class="rounded-full px-3 py-1 text-xs {{ $active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700' }}">{{ $active ? 'Actif' : 'Inactif' }}</span>
                     </td>
                     <td class="whitespace-nowrap px-3 py-3">
-                        <button type="button" class="text-[#12805c]">Modifier</button>
+                        <a href="{{ url(str_replace('create', 'edit', $createUrl)) }}" class="text-[#12805c]">Modifier</a>
                         <button type="button" class="ml-3 text-slate-600">{{ $active ? 'Désactiver' : 'Réactiver' }}</button>
                     </td>
                 </tr>

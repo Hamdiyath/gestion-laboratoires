@@ -13,3 +13,4 @@ Route::view('/admin/users/create', 'admin.users.create')->name('admin.users.crea
 require __DIR__.'/admin.php';
 require __DIR__.'/tp.php';
 require __DIR__.'/reports.php';
+require __DIR__.'/edit.php';
