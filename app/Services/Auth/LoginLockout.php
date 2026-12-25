@@ -55,4 +55,18 @@ class LoginLockout
             ->where('created_at', '>', now()->subMinutes(self::WINDOW_MINUTES))
             ->count();
     }
+
+    /**
+     * Lève le blocage d'une adresse e-mail après une réinitialisation réussie :
+     * seules les tentatives échouées de la fenêtre en cours sont retirées.
+     * Le journal des actions (action_logs) garde la trace de ces échecs.
+     */
+    public function forget(string $email): void
+    {
+        LoginAttempt::query()
+            ->where('email', mb_strtolower($email))
+            ->where('successful', false)
+            ->where('created_at', '>', now()->subMinutes(self::WINDOW_MINUTES))
+            ->delete();
+    }
 }

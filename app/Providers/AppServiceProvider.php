@@ -24,5 +24,14 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(10)->by($request->ip().'|'.$email),
             ];
         });
+
+        RateLimiter::for('password-link', function (Request $request) {
+            $email = strtolower((string) $request->input('email'));
+
+            return [
+                Limit::perMinute(30)->by($request->ip()),
+                Limit::perMinute(10)->by($request->ip().'|'.$email),
+            ];
+        });
     }
 }
