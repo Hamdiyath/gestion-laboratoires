@@ -10,8 +10,8 @@
     $selects = [
         'department_id' => ['Département', false, ['Génie Électrique']],
         'laboratory_ids[]' => ['Laboratoires affectés', true, ['Labo Élec 1', 'Labo Réseau']],
-        'filiere_ids[]' => ['Filières affectées', true, ['GEI-IT', 'GEI-E']],
-        'classe_ids[]' => ['Classes affectées', true, ['GEI-IT 3', 'GEI-E 3']],
+        'filiere_ids[]' => ['Filières affectées', true, ['GEI-IT', 'GEI-EE']],
+        'classe_ids[]' => ['Classes affectées', true, ['GEI-IT 3', 'GEI-EE 3']],
     ];
     $field = 'mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900';
 @endphp

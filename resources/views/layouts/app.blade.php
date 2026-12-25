@@ -14,7 +14,8 @@
         $all = ['department_head', 'laboratory_head', 'teacher', 'class_head'];
         $managers = ['department_head', 'laboratory_head'];
         $menu = [
-            ['Tableau de bord', '/dashboard', $all],
+            ['Tableau de bord', '/dashboard', $managers],
+            ['Laboratoires', '/admin/laboratories', $managers],
             ['Matériels', '#', ['department_head', 'laboratory_head', 'teacher']],
             ['Consommables', '#', $all],
             ['Travaux pratiques', '#', $all],

@@ -3,6 +3,7 @@
 @section('title', 'Utilisateurs')
 
 @section('content')
+@include('admin.partials.tabs')
 {{-- Données d'exemple : à remplacer par les comptes envoyés par le contrôleur --}}
 @php
     use App\Enums\RoleName;
