@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Tp\TpEditController;
 use App\Http\Controllers\Tp\TpReportController;
 use App\Http\Controllers\Tp\TpSessionController;
 use App\Http\Controllers\Tp\TpStatusController;
@@ -24,3 +25,9 @@ Route::post('/tp-sessions/{tpSession}/approval', [TpStatusController::class, 'ap
     ->middleware(['auth', $role.':department_head,laboratory_head'])->name('tp-sessions.approval');
 Route::post('/tp-sessions/{tpSession}/cancel', [TpStatusController::class, 'cancel'])
     ->middleware(['auth', $role.':department_head,laboratory_head,teacher'])->name('tp-sessions.cancel');
+
+Route::middleware(['auth', $role.':teacher'])->group(function () {
+    Route::get('/tp-sessions/{tpSession}/edit', [TpEditController::class, 'edit'])->name('tp-sessions.edit');
+    Route::put('/tp-sessions/{tpSession}', [TpEditController::class, 'update'])->name('tp-sessions.update');
+    Route::get('/tp-sessions/{tpSession}/duplicate', [TpEditController::class, 'duplicate'])->name('tp-sessions.duplicate');
+});

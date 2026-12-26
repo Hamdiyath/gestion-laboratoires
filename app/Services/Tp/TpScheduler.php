@@ -14,9 +14,10 @@ use Illuminate\Validation\ValidationException;
 class TpScheduler
 {
     /**
+     * Crée une séance, ou modifie celle qui est fournie.
      * Les droits du demandeur sont à vérifier avant l'appel.
      */
-    public function schedule(array $data, int $authorId): TpSession
+    public function schedule(array $data, int $authorId, ?TpSession $session = null): TpSession
     {
         $start = Carbon::parse($data['start_time']);
         $end = Carbon::parse($data['end_time']);
@@ -36,12 +37,13 @@ class TpScheduler
             $this->fail('classe_id', 'Cette classe n’appartient pas à la filière choisie.');
         }
 
-        return DB::transaction(function () use ($data, $authorId, $date, $start, $end) {
+        return DB::transaction(function () use ($data, $authorId, $date, $start, $end, $session) {
             // Le verrou sur le laboratoire empêche deux programmations simultanées.
             Laboratory::whereKey($data['laboratory_id'])->lockForUpdate()->firstOrFail();
 
             // RG-TP-02 : pas de chevauchement dans un même laboratoire
             $overlap = TpSession::where('laboratory_id', $data['laboratory_id'])
+                ->when($session, fn ($query) => $query->whereKeyNot($session->id))
                 ->whereDate('date', $date)
                 ->where('status', '!=', TpStatus::Cancelled->value)
                 ->where('start_time', '<', $end->format('H:i:s'))
@@ -52,19 +54,30 @@ class TpScheduler
                 $this->fail('start_time', 'Le laboratoire est déjà occupé sur ce créneau.');
             }
 
-            $session = TpSession::create([
+            $values = [
                 ...$data,
                 'date' => $date,
                 'start_time' => $start->format('H:i:s'),
                 'end_time' => $end->format('H:i:s'),
+            ];
+
+            if ($session) {
+                // Une séance modifiée doit être validée de nouveau.
+                $session->update([...$values, 'status' => TpStatus::Planned, 'validated_by' => null, 'validated_at' => null]);
+
+                return $session;
+            }
+
+            $created = TpSession::create([
+                ...$values,
                 'code' => (string) Str::uuid(),
                 'status' => TpStatus::Planned,
                 'created_by' => $authorId,
             ]);
 
-            $session->update(['code' => sprintf('TP-%s-%04d', substr($date, 0, 4), $session->id)]);
+            $created->update(['code' => sprintf('TP-%s-%04d', substr($date, 0, 4), $created->id)]);
 
-            return $session;
+            return $created;
         });
     }
 

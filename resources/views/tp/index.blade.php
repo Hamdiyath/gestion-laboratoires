@@ -66,6 +66,10 @@
                         @if($session->teacher_id === auth()->id() && $session->status === \App\Enums\TpStatus::Approved && $session->date->toDateString() <= now('Africa/Porto-Novo')->toDateString())
                             <a href="{{ route('tp-sessions.report', $session) }}" class="mb-2 block font-bold text-[#12805c]">Rapport</a>
                         @endif
+                        @if($session->teacher_id === auth()->id())
+                            <a href="{{ route('tp-sessions.edit', $session) }}" class="mr-2 text-[#12805c]">Modifier</a>
+                            <a href="{{ route('tp-sessions.duplicate', $session) }}" class="text-[#12805c]">Dupliquer</a>
+                        @endif
                         @if(($manages || $session->teacher_id === auth()->id()) && in_array($session->status, [\App\Enums\TpStatus::Planned, \App\Enums\TpStatus::Approved]))
                             <form method="POST" action="{{ route('tp-sessions.cancel', $session) }}" class="flex gap-2" onsubmit="return confirm('Annuler cette séance ?')">
                                 @csrf

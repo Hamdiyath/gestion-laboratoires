@@ -50,6 +50,23 @@ class TpStatusTest extends TestCase
         $this->actingAs($teacher)->get('/tp-sessions/history')->assertOk()->assertSee('TP-TEST');
     }
 
+    public function test_une_seance_modifiee_doit_etre_validee_de_nouveau(): void
+    {
+        [$session, $teacher] = $this->scenario();
+        $session->update(['status' => 'approved']);
+        $teacher->classes()->attach($session->classe_id, ['created_at' => now()]);
+
+        $this->actingAs($teacher)->get("/tp-sessions/{$session->id}/edit")->assertOk();
+        $this->actingAs($teacher)->get("/tp-sessions/{$session->id}/duplicate")->assertOk();
+        $this->actingAs($teacher)->put("/tp-sessions/{$session->id}", [
+            'title' => 'Câblage avancé', 'objective' => 'Réseau local', 'laboratory_id' => $session->laboratory_id,
+            'classe_id' => $session->classe_id, 'expected_students' => 20, 'date' => now()->addDays(3)->toDateString(),
+            'start_time' => '09:00', 'end_time' => '11:00',
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertSame('planned', $session->fresh()->status->value);
+    }
+
     private function scenario(): array
     {
         $now = ['created_at' => now(), 'updated_at' => now()];

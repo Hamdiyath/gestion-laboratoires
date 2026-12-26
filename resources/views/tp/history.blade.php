@@ -19,7 +19,7 @@
     <table class="w-full text-left">
         <thead class="bg-[#f4f7f5] text-xs text-slate-500">
             <tr>
-                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'État', 'Rapport ou motif'] as $heading)
+                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'État', 'Rapport ou motif', 'Action'] as $heading)
                     <th class="px-3 py-2">{{ $heading }}</th>
                 @endforeach
             </tr>
@@ -30,9 +30,14 @@
                     @foreach([$session->code, $session->title, $session->teacher->name.' '.$session->teacher->first_name, $session->laboratory->name, $session->filiere->name, $session->date->format('d/m/Y'), $session->status->label(), $session->report?->content ?? $session->cancelled_reason] as $cell)
                         <td class="px-3 py-3">{{ $cell }}</td>
                     @endforeach
+                    <td class="px-3 py-3">
+                        @if($session->teacher_id === auth()->id())
+                            <a href="{{ route('tp-sessions.duplicate', $session) }}" class="text-[#12805c]">Dupliquer</a>
+                        @endif
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="px-3 py-3">Aucune séance pour cette période.</td></tr>
+                <tr><td colspan="9" class="px-3 py-3">Aucune séance pour cette période.</td></tr>
             @endforelse
         </tbody>
     </table>
