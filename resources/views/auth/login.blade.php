@@ -17,20 +17,24 @@
     </section>
 
     <section class="flex items-center justify-center p-6">
-        <form class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 md:p-11">
+        <form method="POST" action="{{ route('login.store') }}" class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 md:p-11">
+            @csrf
             <h2 class="text-2xl font-bold text-[#0e3b2e]">Se connecter</h2>
             <p class="mt-1 text-xs text-slate-500">Utilisez le compte fourni par l’administrateur.</p>
 
+            @if($errors->any())
+                <p role="alert" class="mt-3 text-xs text-red-600">{{ $errors->first() }}</p>
+            @endif
+
             <label class="mt-6 block text-xs text-slate-500">Adresse e-mail
-                <input type="email" name="email" autocomplete="username" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                <input type="email" name="email" value="{{ old('email') }}" autocomplete="username" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
             <label class="mt-5 block text-xs text-slate-500">Mot de passe
-                <input type="password" name="password" autocomplete="current-password" minlength="8" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                <input type="password" name="password" autocomplete="current-password" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
 
-            <a href="#" class="mt-5 inline-block text-[#12805c]">Mot de passe oublié ?</a>
-            {{-- À relier à l'authentification (M1) : method="POST", @csrf, type="submit" et messages d'erreur --}}
-            <button type="button" class="mt-5 w-full rounded-lg bg-[#12805c] py-2.5 font-bold text-white">Se connecter</button>
+            <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="mt-5 inline-block text-[#12805c]">Mot de passe oublié ?</a>
+            <button type="submit" class="mt-5 w-full rounded-lg bg-[#12805c] py-2.5 font-bold text-white">Se connecter</button>
         </form>
     </section>
 </body>

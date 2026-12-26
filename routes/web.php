@@ -11,6 +11,12 @@ Route::get('/', function () {
 
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::view('/admin/users', 'admin.users.index')->name('admin.users.index');
+Route::view('/admin/users/create', 'admin.users.create')->name('admin.users.create');
+require __DIR__.'/admin.php';
+require __DIR__.'/tp.php';
+require __DIR__.'/reports.php';
+require __DIR__.'/edit.php';
 Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:login'])->name('login.store');
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::middleware('guest')->group(function () {
