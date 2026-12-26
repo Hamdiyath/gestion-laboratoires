@@ -11,8 +11,6 @@ Route::get('/', function () {
 
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/dashboard', 'dashboard')->name('dashboard');
-Route::view('/admin/users', 'admin.users.index')->name('admin.users.index');
-Route::view('/admin/users/create', 'admin.users.create')->name('admin.users.create');
 require __DIR__.'/admin.php';
 require __DIR__.'/tp.php';
 require __DIR__.'/reports.php';
@@ -34,3 +32,5 @@ Route::middleware('guest')->group(function () {
     Route::post('/invitation', [NewPasswordController::class, 'store'])
         ->defaults('flow', 'invitation')->middleware('throttle:password-link')->name('invitation.store');
 });
+
+require __DIR__.'/accounts.php';
