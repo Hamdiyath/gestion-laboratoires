@@ -4,6 +4,7 @@ namespace Tests\Feature\Inventory;
 
 use App\Enums\RoleName;
 use App\Models\Consumable;
+use App\Models\Laboratory;
 use App\Models\User;
 use Database\Seeders\InventorySeeder;
 use Database\Seeders\RoleSeeder;
@@ -31,9 +32,17 @@ class InventoryTest extends TestCase
         Sanctum::actingAs(User::factory()->withRole($role)->create());
     }
 
+    private function loginAsLabHead(): void
+    {
+        $lab = Laboratory::where('code', 'LAB-TEST')->firstOrFail();
+        $user = User::factory()->withRole(RoleName::LaboratoryHead)->create(['department_id' => $lab->department_id]);
+        $user->laboratories()->attach($lab->id);
+        Sanctum::actingAs($user);
+    }
+
     public function test_le_stock_est_mis_a_jour_et_jamais_negatif(): void
     {
-        $this->login(RoleName::TechnicalAdmin);
+        $this->loginAsLabHead();
         $url = "/api/consumables/{$this->wire->id}/movements";
 
         $this->postJson($url, ['type' => 'usage', 'quantity' => 3])->assertCreated()->assertJsonPath('stock_after', 17);
@@ -45,6 +54,9 @@ class InventoryTest extends TestCase
     {
         $this->getJson('/api/equipment')->assertUnauthorized();
 
+        $this->login(RoleName::TechnicalAdmin); // aucune donnée métier
+        $this->getJson('/api/equipment')->assertForbidden();
+
         $this->login(RoleName::Teacher);
         $this->getJson('/api/equipment')->assertForbidden();
 
@@ -55,7 +67,7 @@ class InventoryTest extends TestCase
 
     public function test_import_export_rapports_et_etat_de_besoins(): void
     {
-        $this->login(RoleName::TechnicalAdmin);
+        $this->loginAsLabHead();
         $csv = "laboratory_code,name,unit,quantity,alert_threshold\nLAB-TEST,Vis,pièce,2,10\nLAB-TEST,Vis,pièce,2,10\nXXX,Clou,pièce,1,1\n";
 
         $response = $this->post('/api/inventory/import/consumables', ['file' => UploadedFile::fake()->createWithContent('stock.csv', $csv)])
@@ -70,6 +82,6 @@ class InventoryTest extends TestCase
         $this->getJson("/api/inventory/reports/added?from=$today&to=$today")->assertOk()->assertJsonPath('equipment_count', 1);
         $this->getJson("/api/inventory/reports/usage?from=$today&to=$today")->assertOk();
         $this->getJson('/api/inventory/alerts')->assertOk();
-        $this->getJson('/api/inventory/needs')->assertForbidden();
+        $this->getJson('/api/inventory/needs')->assertOk()->assertJsonCount(1);
     }
 }

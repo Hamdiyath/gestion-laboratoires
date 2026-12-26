@@ -3,40 +3,34 @@
 namespace App\Services;
 
 use App\Enums\RoleName;
-use App\Models\Laboratory;
+use App\Services\Auth\AccessScope;
 
-/** Droits sur l'inventaire (section 3 du document). Professeur : à ouvrir avec M6. */
+/**
+ * Droits sur l'inventaire, basés sur le périmètre commun (AccessScope).
+ * L'administrateur technique n'a aucune donnée métier. Professeur : à ouvrir avec M6.
+ */
 class InventoryAccess
 {
-    /** @return array<int>|null null = tous les laboratoires */
-    public function labIds(bool $withAdmin = true): ?array
+    public function __construct(private AccessScope $accessScope) {}
+
+    /** @return list<int> */
+    public function labIds(): array
     {
         $user = auth()->user();
 
-        if ($withAdmin && $user->hasRole(RoleName::TechnicalAdmin)) {
-            return null;
-        }
+        abort_unless(
+            $user->is_active
+                && ($user->hasRole(RoleName::DepartmentHead) || $user->hasRole(RoleName::LaboratoryHead)),
+            403,
+            'Accès refusé.'
+        );
 
-        $head = $user->hasRole(RoleName::DepartmentHead);
-        $lab = $user->hasRole(RoleName::LaboratoryHead);
-        abort_unless($head || $lab, 403, 'Accès refusé.');
-
-        $ids = [];
-        if ($head && $user->headedDepartment) {
-            $ids = Laboratory::where('department_id', $user->headedDepartment->id)->pluck('id')->all();
-        }
-        if ($lab) {
-            $ids = array_merge($ids, $user->laboratories()->pluck('laboratories.id')->all());
-        }
-
-        return array_values(array_unique($ids));
+        return $this->accessScope->laboratoryIds($user);
     }
 
     public function allows(int $laboratoryId): bool
     {
-        $ids = $this->labIds();
-
-        return $ids === null || in_array($laboratoryId, $ids, true);
+        return in_array($laboratoryId, $this->labIds(), true);
     }
 
     public function check(int $laboratoryId): void
@@ -44,10 +38,8 @@ class InventoryAccess
         abort_unless($this->allows($laboratoryId), 403, 'Ce laboratoire ne vous est pas accessible.');
     }
 
-    public function scope($query, bool $withAdmin = true)
+    public function scope($query)
     {
-        $ids = $this->labIds($withAdmin);
-
-        return $ids === null ? $query : $query->whereIn('laboratory_id', $ids);
+        return $query->whereIn('laboratory_id', $this->labIds());
     }
 }
