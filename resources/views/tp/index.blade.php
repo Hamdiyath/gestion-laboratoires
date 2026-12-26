@@ -40,7 +40,7 @@
     <table class="w-full text-left">
         <thead class="bg-[#f4f7f5] text-xs text-slate-500">
             <tr>
-                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Classe', 'Date et heure', 'État'] as $heading)
+                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Classe', 'Date et heure', 'État', 'Actions'] as $heading)
                     <th class="px-3 py-2">{{ $heading }}</th>
                 @endforeach
             </tr>
@@ -55,9 +55,28 @@
                     <td class="px-3 py-3">{{ $session->classe->name }}</td>
                     <td class="px-3 py-3">{{ $session->date->format('d/m/Y') }}, {{ substr($session->start_time, 0, 5) }} à {{ substr($session->end_time, 0, 5) }}</td>
                     <td class="px-3 py-3">{{ $session->status->label() }}</td>
+                    <td class="px-3 py-3">
+                        @php($manages = in_array($session->laboratory_id, app(\App\Services\Auth\AccessScope::class)->laboratoryIds(auth()->user())))
+                        @if($manages && $session->status === \App\Enums\TpStatus::Planned)
+                            <form method="POST" action="{{ route('tp-sessions.approval', $session) }}" class="mb-2">
+                                @csrf
+                                <button class="font-bold text-[#12805c]">Valider</button>
+                            </form>
+                        @endif
+                        @if($session->teacher_id === auth()->id() && $session->status === \App\Enums\TpStatus::Approved && $session->date->toDateString() <= now('Africa/Porto-Novo')->toDateString())
+                            <a href="{{ route('tp-sessions.report', $session) }}" class="mb-2 block font-bold text-[#12805c]">Rapport</a>
+                        @endif
+                        @if(($manages || $session->teacher_id === auth()->id()) && in_array($session->status, [\App\Enums\TpStatus::Planned, \App\Enums\TpStatus::Approved]))
+                            <form method="POST" action="{{ route('tp-sessions.cancel', $session) }}" class="flex gap-2" onsubmit="return confirm('Annuler cette séance ?')">
+                                @csrf
+                                <input name="cancelled_reason" required maxlength="500" placeholder="Motif" aria-label="Motif d’annulation" class="w-36 rounded-lg border border-slate-200 px-2 py-1">
+                                <button class="text-red-600">Annuler</button>
+                            </form>
+                        @endif
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="px-3 py-3">Aucune séance pour ces critères.</td></tr>
+                <tr><td colspan="8" class="px-3 py-3">Aucune séance pour ces critères.</td></tr>
             @endforelse
         </tbody>
     </table>

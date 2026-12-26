@@ -33,7 +33,7 @@ class TpSessionController extends Controller
             'teacher_id' => ['nullable', 'integer'],
         ]);
 
-        $visible = $this->visible($request->user());
+        $visible = $this->visible($request->user())->whereIn('status', ['planned', 'approved']);
         $all = (clone $visible)->with(['laboratory', 'classe', 'filiere', 'teacher'])->get();
 
         foreach (['laboratory_id', 'classe_id', 'filiere_id', 'teacher_id'] as $field) {
@@ -92,6 +92,29 @@ class TpSessionController extends Controller
         $logger->record('tp.created', 'tp', after: ['code' => $session->code]);
 
         return redirect()->route('tp-sessions.index')->with('status', "Séance {$session->code} programmée.");
+    }
+
+    public function history(Request $request): View
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ], ['to.after_or_equal' => 'La date de fin doit suivre la date de début.']);
+
+        $query = $this->visible($request->user())->whereIn('status', ['completed', 'cancelled']);
+
+        if (! empty($filters['from'])) {
+            $query->whereDate('date', '>=', $filters['from']);
+        }
+        if (! empty($filters['to'])) {
+            $query->whereDate('date', '<=', $filters['to']);
+        }
+
+        return view('tp.history', [
+            'sessions' => $query->with(['laboratory', 'filiere', 'teacher', 'report'])
+                ->orderByDesc('date')->paginate(25)->withQueryString(),
+            'filters' => $filters,
+        ]);
     }
 
     /** Union des périmètres des rôles de l'utilisateur. */

@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Tp\TpReportController;
 use App\Http\Controllers\Tp\TpSessionController;
+use App\Http\Controllers\Tp\TpStatusController;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
@@ -8,11 +10,17 @@ $role = EnsureUserHasRole::class;
 
 Route::middleware(['auth', $role.':department_head,laboratory_head,teacher,class_head'])->group(function () {
     Route::get('/tp-sessions', [TpSessionController::class, 'index'])->name('tp-sessions.index');
-    Route::view('/tp-sessions/history', 'tp.history')->name('tp-sessions.history');
+    Route::get('/tp-sessions/history', [TpSessionController::class, 'history'])->name('tp-sessions.history');
 });
 
 Route::middleware(['auth', $role.':teacher'])->group(function () {
     Route::get('/tp-sessions/create', [TpSessionController::class, 'create'])->name('tp-sessions.create');
     Route::post('/tp-sessions', [TpSessionController::class, 'store'])->name('tp-sessions.store');
-    Route::view('/tp-sessions/report', 'tp.report')->name('tp-sessions.report');
+    Route::get('/tp-sessions/{tpSession}/report', [TpReportController::class, 'create'])->name('tp-sessions.report');
+    Route::post('/tp-sessions/{tpSession}/report', [TpReportController::class, 'store'])->name('tp-sessions.report.store');
 });
+
+Route::post('/tp-sessions/{tpSession}/approval', [TpStatusController::class, 'approve'])
+    ->middleware(['auth', $role.':department_head,laboratory_head'])->name('tp-sessions.approval');
+Route::post('/tp-sessions/{tpSession}/cancel', [TpStatusController::class, 'cancel'])
+    ->middleware(['auth', $role.':department_head,laboratory_head,teacher'])->name('tp-sessions.cancel');
