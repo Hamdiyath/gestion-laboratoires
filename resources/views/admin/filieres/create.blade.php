@@ -6,7 +6,7 @@
 {{-- Données d'exemple, à remplacer par celles du contrôleur --}}
     @include('admin.partials.form', [
         'title' => 'Nouvelle filière',
-        'backUrl' => '/admin/programs',
+        'backUrl' => '/admin/filieres',
         'codeMax' => 20,
         'selects' => [
             ['department_id', 'Département *', false, true, ['Génie Électrique']],
