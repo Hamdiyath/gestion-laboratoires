@@ -55,7 +55,7 @@
     </div>
 
     @unless(isset($values))
-    <p class="mt-4 text-xs text-slate-500">Un mot de passe temporaire sera généré. Il devra être changé à la première connexion.</p>
+    <p class="mt-4 text-xs text-slate-500">Un lien d&rsquo;invitation sera envoy&eacute; par e-mail.</p>
     @endunless
 
     <div class="mt-5 flex gap-3">
