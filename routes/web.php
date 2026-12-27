@@ -36,3 +36,5 @@ Route::middleware('guest')->group(function () {
 require __DIR__.'/accounts.php';
 
 require __DIR__.'/registration.php';
+
+require __DIR__.'/referentials.php';
