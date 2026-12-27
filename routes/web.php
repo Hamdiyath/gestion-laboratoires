@@ -34,3 +34,5 @@ Route::middleware('guest')->group(function () {
 });
 
 require __DIR__.'/accounts.php';
+require __DIR__.'/inventory-web.php';
+require __DIR__.'/incidents.php';
