@@ -13,8 +13,8 @@ use App\Models\Equipment;
 use App\Models\Incident;
 use App\Models\Laboratory;
 use App\Services\Auth\AccessScope;
+use App\Services\IncidentListing;
 use App\Services\IncidentWorkflow;
-use App\Services\Inventory\InventoryListing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,7 +33,7 @@ class IncidentController extends Controller
             ->with(['equipment', 'laboratory', 'reporter'])
             ->latest('occurred_on')
             ->latest('id')
-            ->paginate(InventoryListing::perPage($request->input('per_page')))
+            ->paginate(IncidentListing::perPage($request->input('per_page')))
             ->withQueryString();
 
         return view('incidents.index', [

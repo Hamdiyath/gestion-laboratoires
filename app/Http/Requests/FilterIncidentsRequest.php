@@ -46,7 +46,7 @@ class FilterIncidentsRequest extends FormRequest
     }
 
     /**
-     * @return array{search?: string, status?: string, type?: string, laboratory_id?: int, from?: string, to?: string}
+     * @return array<string, mixed>
      */
     public function filters(): array
     {

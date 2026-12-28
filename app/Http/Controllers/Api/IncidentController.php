@@ -9,8 +9,8 @@ use App\Http\Requests\FilterIncidentsRequest;
 use App\Http\Requests\StoreIncidentRequest;
 use App\Http\Resources\IncidentResource;
 use App\Models\Incident;
+use App\Services\IncidentListing;
 use App\Services\IncidentWorkflow;
-use App\Services\Inventory\InventoryListing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -26,7 +26,7 @@ class IncidentController extends Controller
             ->with(['equipment', 'laboratory', 'reporter'])
             ->latest('occurred_on')
             ->latest('id')
-            ->paginate(InventoryListing::perPage($request->input('per_page')));
+            ->paginate(IncidentListing::perPage($request->input('per_page')));
 
         return IncidentResource::collection($incidents);
     }

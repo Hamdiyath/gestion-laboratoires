@@ -8,7 +8,7 @@ use App\Enums\IncidentStatus;
 use App\Enums\IncidentType;
 use App\Enums\RoleName;
 use App\Services\Auth\AccessScope;
-use App\Services\Inventory\InventoryListing;
+use App\Services\IncidentListing;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -135,12 +135,12 @@ class Incident extends Model
     {
         return $query
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(
-                fn (Builder $query) => InventoryListing::search($query, ['code'], $search)
+                fn (Builder $query) => IncidentListing::search($query, ['code'], $search)
                     ->orWhereHas('equipment', fn (Builder $equipment) => $equipment->where(
-                        fn (Builder $equipment) => InventoryListing::search($equipment, ['name', 'inventory_code'], $search),
+                        fn (Builder $equipment) => IncidentListing::search($equipment, ['name', 'inventory_code'], $search),
                     ))
                     ->orWhereHas('reporter', fn (Builder $reporter) => $reporter->where(
-                        fn (Builder $reporter) => InventoryListing::search($reporter, ['name', 'first_name'], $search),
+                        fn (Builder $reporter) => IncidentListing::search($reporter, ['name', 'first_name'], $search),
                     )),
             ))
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))

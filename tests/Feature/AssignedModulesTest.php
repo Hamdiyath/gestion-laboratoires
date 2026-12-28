@@ -290,6 +290,54 @@ class AssignedModulesTest extends TestCase
         ]);
     }
 
+    public function test_api_equipment_incident_history_refuses_equipment_outside_scope(): void
+    {
+        [$laboratory, $manager] = $this->createLaboratoryHead();
+        $otherLaboratory = Laboratory::create([
+            'department_id' => $laboratory->department_id,
+            'name' => 'Autre laboratoire',
+            'code' => 'LAB-OTHER',
+            'is_active' => true,
+        ]);
+        $foreignEquipment = Equipment::create([
+            'laboratory_id' => $otherLaboratory->id,
+            'name' => 'Matériel hors périmètre',
+            'inventory_code' => 'LAB-OTHER-01',
+            'status' => 'in_service',
+        ]);
+        Sanctum::actingAs($manager);
+
+        $this->getJson(route('api.equipment.incidents.index', $foreignEquipment))->assertNotFound();
+    }
+
+    public function test_incident_search_treats_sql_wildcards_as_literal_characters(): void
+    {
+        [$laboratory, $manager] = $this->createLaboratoryHead();
+        $reporter = User::factory()->withRole(RoleName::Teacher)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+        foreach (['INC-LIT-0001', 'INC-LIT-0002'] as $code) {
+            Incident::create([
+                'code' => $code,
+                'equipment_id' => Equipment::create([
+                    'laboratory_id' => $laboratory->id,
+                    'name' => 'Matériel',
+                    'inventory_code' => $code,
+                    'status' => 'in_service',
+                ])->id,
+                'laboratory_id' => $laboratory->id,
+                'reported_by' => $reporter->id,
+                'type' => 'breakdown',
+                'occurred_on' => today()->toDateString(),
+                'description' => 'Panne constatée pendant le TP de mesure.',
+            ]);
+        }
+
+        $this->actingAs($manager)->get(route('incidents.index', ['search' => '%']))
+            ->assertOk()
+            ->assertDontSee('INC-LIT-0001');
+    }
+
     /**
      * @return array{Laboratory, User}
      */
