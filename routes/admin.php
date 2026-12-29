@@ -3,7 +3,7 @@
 use App\Http\Controllers\Referentials\LaboratoryController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'role:technical_admin'])
+Route::middleware(['auth', 'role:technical_admin,department_head,laboratory_head'])
     ->prefix('admin/laboratories')
     ->name('admin.laboratories.')
     ->controller(LaboratoryController::class)

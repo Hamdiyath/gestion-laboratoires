@@ -5,13 +5,36 @@ namespace App\Services\Referentials;
 use App\Enums\RoleName;
 use App\Models\Department;
 use App\Models\Laboratory;
+use App\Models\User;
 use App\Services\Audit\ActionLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/** Droits et règles de gestion des laboratoires. */
 class LaboratoryService
 {
     public function __construct(private ActionLogger $logger) {}
+
+    /** Création : administrateur technique ou chef de département. */
+    public function canCreate(User $user): bool
+    {
+        return $user->hasRole(RoleName::TechnicalAdmin)
+            || ($user->hasRole(RoleName::DepartmentHead) && $user->department_id !== null);
+    }
+
+    /** Gestion complète : administrateur, ou chef du département du laboratoire. */
+    public function canManage(User $user, Laboratory $laboratory): bool
+    {
+        return $user->hasRole(RoleName::TechnicalAdmin)
+            || ($user->hasRole(RoleName::DepartmentHead)
+                && (int) $user->department_id === (int) $laboratory->department_id);
+    }
+
+    /** Hors périmètre : 404, pour ne pas révéler que le laboratoire existe. */
+    public function ensureVisible(User $user, Laboratory $laboratory): void
+    {
+        abort_unless(Laboratory::visibleTo($user)->whereKey($laboratory->id)->exists(), 404);
+    }
 
     public function create(array $data): Laboratory
     {
@@ -26,28 +49,33 @@ class LaboratoryService
             ]);
 
             $this->syncHeads($laboratory, $data['user_ids'] ?? []);
-
-            $this->logger->record('laboratory.created', 'referentials', $laboratory, after: $this->snapshot($laboratory), critical: true);
+            $this->log('laboratory.created', $laboratory);
 
             return $laboratory;
         });
     }
 
-    public function update(Laboratory $laboratory, array $data): Laboratory
+    /** Sans gestion complète, seuls la localisation et la description changent. */
+    public function update(Laboratory $laboratory, array $data, bool $full): Laboratory
     {
         $before = $this->snapshot($laboratory);
 
-        return DB::transaction(function () use ($laboratory, $data, $before) {
-            $laboratory->fill([
-                'name' => $data['name'],
-                'code' => $data['code'],
-                'location' => $data['location'] ?? null,
-                'description' => $data['description'] ?? null,
-            ])->save();
+        return DB::transaction(function () use ($laboratory, $data, $full, $before) {
+            $fields = $full ? ['name', 'code', 'location', 'description'] : ['location', 'description'];
 
-            $this->syncHeads($laboratory, $data['user_ids'] ?? []);
+            foreach ($fields as $field) {
+                if (array_key_exists($field, $data)) {
+                    $laboratory->{$field} = $data[$field];
+                }
+            }
 
-            $this->logger->record('laboratory.updated', 'referentials', $laboratory, before: $before, after: $this->snapshot($laboratory), critical: true);
+            $laboratory->save();
+
+            if ($full) {
+                $this->syncHeads($laboratory, $data['user_ids'] ?? []);
+            }
+
+            $this->log('laboratory.updated', $laboratory, $before);
 
             return $laboratory;
         });
@@ -64,22 +92,13 @@ class LaboratoryService
         }
 
         DB::transaction(function () use ($laboratory, $active) {
+            $before = $this->snapshot($laboratory);
             $laboratory->forceFill(['is_active' => $active])->save();
-
-            $this->logger->record(
-                'laboratory.'.($active ? 'activated' : 'deactivated'),
-                'referentials',
-                $laboratory,
-                before: ['is_active' => ! $active],
-                after: ['is_active' => $active],
-                critical: true,
-            );
+            $this->log($active ? 'laboratory.activated' : 'laboratory.deactivated', $laboratory, $before);
         });
     }
 
-    /**
-     * @return list<int>
-     */
+    /** Identifiants des chefs de laboratoire affectés. */
     public function headIds(Laboratory $laboratory): array
     {
         return $laboratory->users()
@@ -91,25 +110,32 @@ class LaboratoryService
             ->all();
     }
 
-    // Seuls les chefs sont remplacés : les autres comptes rattachés ne sont pas touchés.
+    /** Met à jour les chefs ; aucun ne doit se retrouver sans laboratoire. */
     private function syncHeads(Laboratory $laboratory, array $ids): void
     {
         $wanted = array_values(array_unique(array_map('intval', $ids)));
+        $removed = array_diff($this->headIds($laboratory), $wanted);
 
-        $laboratory->users()->detach(array_diff($this->headIds($laboratory), $wanted));
+        foreach (User::whereIn('id', $removed)->get() as $head) {
+            if ($head->laboratories()->where('laboratories.id', '!=', $laboratory->id)->doesntExist()) {
+                throw ValidationException::withMessages([
+                    'user_ids' => $head->name.' '.$head->first_name.' n\'aurait plus aucun laboratoire.',
+                ]);
+            }
+        }
+
+        $laboratory->users()->detach($removed);
         $laboratory->users()->syncWithoutDetaching($wanted);
+    }
+
+    private function log(string $action, Laboratory $laboratory, ?array $before = null): void
+    {
+        $this->logger->record($action, 'referentials', $laboratory, before: $before, after: $this->snapshot($laboratory), critical: true);
     }
 
     private function snapshot(Laboratory $laboratory): array
     {
-        return [
-            'name' => $laboratory->name,
-            'code' => $laboratory->code,
-            'department_id' => (int) $laboratory->department_id,
-            'location' => $laboratory->location,
-            'description' => $laboratory->description,
-            'is_active' => (bool) $laboratory->is_active,
-            'head_ids' => $this->headIds($laboratory),
-        ];
+        return $laboratory->only(['name', 'code', 'location', 'description', 'department_id', 'is_active'])
+            + ['head_ids' => $this->headIds($laboratory)];
     }
 }
