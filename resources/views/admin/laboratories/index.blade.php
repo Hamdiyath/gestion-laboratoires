@@ -3,11 +3,18 @@
 @section('title', 'Laboratoires')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
-    @include('admin.partials.list', [
+    @include('admin.partials.ref-list', [
         'title' => 'Laboratoires',
-        'createUrl' => '/admin/laboratories/create',
-        'headings' => ['Code', 'Nom', 'Département', 'Localisation', 'Chef de laboratoire'],
-        'rows' => [[['LAB-EL1', 'Labo Élec 1', 'Génie Électrique', 'Bâtiment A', 'Hounkpatin Koffi'], true]],
+        'base' => 'admin.laboratories',
+        'columns' => [
+            'Code' => fn ($item) => $item->code,
+            'Nom' => fn ($item) => $item->name,
+            'Département' => fn ($item) => $item->department?->name,
+            'Localisation' => fn ($item) => $item->location,
+            'Chef de laboratoire' => fn ($item) => $item->users
+                ->filter(fn ($user) => $user->hasRole(\App\Enums\RoleName::LaboratoryHead))
+                ->map(fn ($user) => $user->name.' '.$user->first_name)
+                ->implode(', '),
+        ],
     ])
 @endsection

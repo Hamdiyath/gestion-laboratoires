@@ -9,3 +9,4 @@ Route::get('/user', function (Request $request) {
 
 require __DIR__.'/inventory.php';
 require __DIR__.'/incidents-api.php';
+require __DIR__.'/api_access.php';

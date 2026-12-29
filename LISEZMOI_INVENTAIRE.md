@@ -4,7 +4,6 @@
 Il faut PHP 8.4.1 ou plus (exigé par le composer.lock du projet).
 
     composer install
-    composer require maatwebsite/excel
     php artisan migrate
     php artisan db:seed
     php artisan db:seed --class=InventorySeeder
@@ -32,3 +31,6 @@ En-têtes : `Authorization: Bearer LE_JETON` et `Accept: application/json`.
 - M5 : changer `status` d'un matériel.
 - M6 : `app(StockService::class)->move($id, 'usage', $quantite, $tpId)` après avoir vérifié les droits.
   Les droits du professeur sur l'inventaire restent à ouvrir.
+
+## Excel
+Bibliothèque : openspout (.xlsx et .csv, plus de .xls). Colonne `category` facultative : la catégorie doit déjà exister.

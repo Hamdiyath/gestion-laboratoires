@@ -1,16 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Nouveau laboratoire')
+@section('title', 'Laboratoire')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
-    @include('admin.partials.form', [
-        'title' => 'Nouveau laboratoire',
-        'backUrl' => '/admin/laboratories',
+    @include('admin.partials.ref-form', [
+        'title' => isset($values) ? 'Modifier le laboratoire' : 'Nouveau laboratoire',
+        'base' => 'admin.laboratories',
         'codeMax' => 20,
         'selects' => [
-            ['department_id', 'Département *', false, true, ['Génie Électrique']],
-            ['user_ids[]', 'Chefs de laboratoire', true, false, ['Hounkpatin Koffi']],
+            ['department_id', 'Département *', false, true, $departments],
+            ['user_ids', 'Chefs de laboratoire', true, false, $heads],
         ],
         'withLocation' => true,
     ])

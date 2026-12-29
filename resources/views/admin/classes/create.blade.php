@@ -1,16 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Nouvelle classe')
+@section('title', 'Classe')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
-    @include('admin.partials.form', [
-        'title' => 'Nouvelle classe',
-        'backUrl' => '/admin/classes',
+    @include('admin.partials.ref-form', [
+        'title' => isset($values) ? 'Modifier la classe' : 'Nouvelle classe',
+        'base' => 'admin.classes',
         'codeMax' => 20,
-        'selects' => [
-            ['filiere_id', 'Filière *', false, true, ['Informatique et Télécommunication']],
-            ['level', 'Niveau *', false, true, ['Licence 1', 'Licence 2', 'Licence 3']],
-        ],
+        'withLevel' => true,
+        'selects' => [['filiere_id', 'Filière *', false, true, $filieres]],
     ])
 @endsection

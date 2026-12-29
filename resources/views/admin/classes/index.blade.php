@@ -3,11 +3,14 @@
 @section('title', 'Classes')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
-    @include('admin.partials.list', [
+    @include('admin.partials.ref-list', [
         'title' => 'Classes',
-        'createUrl' => '/admin/classes/create',
-        'headings' => ['Code', 'Nom', 'Filière', 'Niveau'],
-        'rows' => [[['GEI-IT-3', 'GEI-IT 3', 'Informatique et Télécommunication', 'Licence 3'], true]],
+        'base' => 'admin.classes',
+        'columns' => [
+            'Code' => fn ($item) => $item->code,
+            'Nom' => fn ($item) => $item->name,
+            'Filière' => fn ($item) => $item->filiere?->name,
+            'Niveau' => fn ($item) => $item->level,
+        ],
     ])
 @endsection
