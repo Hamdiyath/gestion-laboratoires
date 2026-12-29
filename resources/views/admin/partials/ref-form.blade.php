@@ -29,6 +29,17 @@
             </label>
         @endforeach
 
+        @if($withLocation ?? false)
+            <label class="text-xs text-slate-500">Localisation
+                <input name="location" value="{{ old('location', $values['location'] ?? '') }}" maxlength="255" class="{{ $field }}">
+                @error('location')<span class="text-red-600">{{ $message }}</span>@enderror
+            </label>
+            <label class="text-xs text-slate-500 md:col-span-2">Description
+                <textarea name="description" rows="3" class="{{ $field }}">{{ old('description', $values['description'] ?? '') }}</textarea>
+                @error('description')<span class="text-red-600">{{ $message }}</span>@enderror
+            </label>
+        @endif
+
         @if($withLevel ?? false)
             <label class="text-xs text-slate-500">Niveau *
                 <input name="level" value="{{ old('level', $values['level'] ?? '') }}" list="levels" required maxlength="50" class="{{ $field }}">
