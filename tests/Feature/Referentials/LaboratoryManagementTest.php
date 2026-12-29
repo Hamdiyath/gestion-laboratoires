@@ -48,11 +48,11 @@ class LaboratoryManagementTest extends TestCase
         $this->actingAs($admin)->get(route('admin.laboratories.edit', $laboratory))->assertOk()->assertSee('Labo 1');
 
         $this->actingAs($admin)
-            ->put(route('admin.laboratories.update', $laboratory), ['name' => 'Labo 2', 'location' => 'Bâtiment A', 'user_ids' => []] + $data)
+            ->put(route('admin.laboratories.update', $laboratory), ['name' => 'Labo 2', 'location' => 'Bâtiment A'] + $data)
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('laboratories', ['code' => 'LAB1', 'name' => 'Labo 2', 'location' => 'Bâtiment A']);
-        $this->assertSame(0, $laboratory->users()->count());
+        $this->assertSame(1, $laboratory->users()->count());
     }
 
     public function test_le_chef_doit_appartenir_au_departement(): void
