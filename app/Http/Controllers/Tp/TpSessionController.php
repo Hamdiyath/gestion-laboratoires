@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tp;
 
 use App\Enums\RoleName;
+use App\Exports\SimpleExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tp\StoreTpSessionRequest;
 use App\Models\Classe;
@@ -17,6 +18,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TpSessionController extends Controller
 {
@@ -96,12 +99,47 @@ class TpSessionController extends Controller
 
     public function history(Request $request): View
     {
+        [$query, $filters] = $this->historyQuery($request);
+
+        return view('tp.history', ['sessions' => $query->paginate(25)->withQueryString(), 'filters' => $filters]);
+    }
+
+    /** Export Excel de l'historique, avec les mêmes droits et les mêmes filtres que l'écran. */
+    public function export(Request $request): BinaryFileResponse
+    {
+        [$query] = $this->historyQuery($request);
+
+        $rows = $query->get()->map(fn (TpSession $session) => [
+            $session->code,
+            $session->title,
+            $session->teacher->name.' '.$session->teacher->first_name,
+            $session->laboratory->name,
+            $session->filiere->name,
+            $session->date->format('d/m/Y'),
+            substr($session->start_time, 0, 5),
+            substr($session->end_time, 0, 5),
+            $session->status->label(),
+            $session->report?->content ?? $session->cancelled_reason,
+            $session->equipment->pluck('name')->implode(', '),
+            $session->consumables->map(fn ($item) => $item->name.' : '.(float) $item->pivot->quantity.' '.$item->unit?->name)->implode(', '),
+        ])->all();
+
+        return Excel::download(new SimpleExport(
+            ['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'Début', 'Fin', 'État', 'Rapport ou motif', 'Matériels', 'Consommables'],
+            $rows,
+        ), 'historique_tp.xlsx');
+    }
+
+    private function historyQuery(Request $request): array
+    {
         $filters = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ], ['to.after_or_equal' => 'La date de fin doit suivre la date de début.']);
 
-        $query = $this->visible($request->user())->whereIn('status', ['completed', 'cancelled']);
+        $query = $this->visible($request->user())->whereIn('status', ['completed', 'cancelled'])
+            ->with(['laboratory', 'filiere', 'teacher', 'report', 'equipment', 'consumables.unit'])
+            ->orderByDesc('date');
 
         if (! empty($filters['from'])) {
             $query->whereDate('date', '>=', $filters['from']);
@@ -110,11 +148,7 @@ class TpSessionController extends Controller
             $query->whereDate('date', '<=', $filters['to']);
         }
 
-        return view('tp.history', [
-            'sessions' => $query->with(['laboratory', 'filiere', 'teacher', 'report'])
-                ->orderByDesc('date')->paginate(25)->withQueryString(),
-            'filters' => $filters,
-        ]);
+        return [$query, $filters];
     }
 
     /** Union des périmètres des rôles de l'utilisateur. */

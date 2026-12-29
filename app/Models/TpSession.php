@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TpStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TpSession extends Model
@@ -35,6 +36,16 @@ class TpSession extends Model
     public function classe(): BelongsTo
     {
         return $this->belongsTo(Classe::class);
+    }
+
+    public function equipment(): BelongsToMany
+    {
+        return $this->belongsToMany(Equipment::class, 'tp_session_equipment');
+    }
+
+    public function consumables(): BelongsToMany
+    {
+        return $this->belongsToMany(Consumable::class, 'tp_session_consumables')->withPivot('quantity');
     }
 
     public function report(): HasOne

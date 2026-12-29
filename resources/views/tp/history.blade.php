@@ -12,6 +12,7 @@
     <label class="text-xs text-slate-500">Du <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="{{ $field }}"></label>
     <label class="text-xs text-slate-500">Au <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="{{ $field }}"></label>
     <button class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Rechercher</button>
+    <a href="{{ route('tp-sessions.history.export', $filters) }}" class="rounded-lg border border-[#12805c] px-5 py-2 font-bold text-[#12805c]">Exporter en Excel</a>
     @error('to')<span class="text-red-600">{{ $message }}</span>@enderror
 </form>
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-5">
@@ -19,7 +20,7 @@
     <table class="w-full text-left">
         <thead class="bg-[#f4f7f5] text-xs text-slate-500">
             <tr>
-                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'État', 'Rapport ou motif', 'Action'] as $heading)
+                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'État', 'Rapport ou motif', 'Ressources', 'Action'] as $heading)
                     <th class="px-3 py-2">{{ $heading }}</th>
                 @endforeach
             </tr>
@@ -27,7 +28,7 @@
         <tbody>
             @forelse($sessions as $session)
                 <tr class="border-b border-slate-100">
-                    @foreach([$session->code, $session->title, $session->teacher->name.' '.$session->teacher->first_name, $session->laboratory->name, $session->filiere->name, $session->date->format('d/m/Y'), $session->status->label(), $session->report?->content ?? $session->cancelled_reason] as $cell)
+                    @foreach([$session->code, $session->title, $session->teacher->name.' '.$session->teacher->first_name, $session->laboratory->name, $session->filiere->name, $session->date->format('d/m/Y'), $session->status->label(), $session->report?->content ?? $session->cancelled_reason, $session->equipment->pluck('name')->concat($session->consumables->map(fn ($item) => $item->name.' : '.(float) $item->pivot->quantity))->implode(', ')] as $cell)
                         <td class="px-3 py-3">{{ $cell }}</td>
                     @endforeach
                     <td class="px-3 py-3">
@@ -37,7 +38,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="px-3 py-3">Aucune séance pour cette période.</td></tr>
+                <tr><td colspan="10" class="px-3 py-3">Aucune séance pour cette période.</td></tr>
             @endforelse
         </tbody>
     </table>

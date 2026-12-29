@@ -12,6 +12,7 @@ $role = EnsureUserHasRole::class;
 Route::middleware(['auth', $role.':department_head,laboratory_head,teacher,class_head'])->group(function () {
     Route::get('/tp-sessions', [TpSessionController::class, 'index'])->name('tp-sessions.index');
     Route::get('/tp-sessions/history', [TpSessionController::class, 'history'])->name('tp-sessions.history');
+    Route::get('/tp-sessions/history/export', [TpSessionController::class, 'export'])->name('tp-sessions.history.export');
 });
 
 Route::middleware(['auth', $role.':teacher'])->group(function () {
