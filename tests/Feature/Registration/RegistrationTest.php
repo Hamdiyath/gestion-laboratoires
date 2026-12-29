@@ -137,11 +137,11 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => self::EMAIL]);
     }
 
-    public function test_un_code_expire_apres_dix_minutes(): void
+    public function test_un_code_expire_apres_cinq_minutes(): void
     {
         $code = $this->code();
 
-        $this->travel(11)->minutes();
+        $this->travel(6)->minutes();
 
         $this->complete($code)->assertSessionHasErrors('code');
     }
