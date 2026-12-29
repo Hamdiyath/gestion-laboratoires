@@ -54,8 +54,9 @@ class InventoryTest extends TestCase
     {
         $this->getJson('/api/equipment')->assertUnauthorized();
 
-        $this->login(RoleName::TechnicalAdmin); // aucune donnée métier
-        $this->getJson('/api/equipment')->assertForbidden();
+        $this->login(RoleName::TechnicalAdmin); // tout l'inventaire, sans les états de besoins
+        $this->getJson('/api/equipment')->assertOk()->assertJsonPath('total', 1);
+        $this->getJson('/api/inventory/needs')->assertForbidden();
 
         $this->login(RoleName::Teacher);
         $this->getJson('/api/equipment')->assertForbidden();
