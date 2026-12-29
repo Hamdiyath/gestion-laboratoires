@@ -10,7 +10,7 @@ Route::get('/', function () {
 });
 
 Route::view('/login', 'auth.login')->name('login');
-Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::get('/dashboard', \App\Http\Controllers\Reports\DashboardController::class)->middleware('auth')->name('dashboard');
 require __DIR__.'/admin.php';
 require __DIR__.'/tp.php';
 require __DIR__.'/reports.php';
