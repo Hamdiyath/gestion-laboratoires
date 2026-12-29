@@ -4,21 +4,21 @@
 
 @section('content')
 @php($field = 'mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900')
-<h1 class="mb-4 text-2xl font-bold text-[#0e3b2e]">Historique des travaux pratiques</h1>
+<h1 class="mb-4 text-2xl font-bold text-[#0e1f3b]">Historique des travaux pratiques</h1>
 @if(session('status'))
-    <p role="status" class="mb-4 rounded-lg bg-emerald-100 px-4 py-3 text-emerald-800">{{ session('status') }}</p>
+    <p role="status" class="mb-4 rounded-lg bg-blue-100 px-4 py-3 text-blue-800">{{ session('status') }}</p>
 @endif
 <form class="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-5">
     <label class="text-xs text-slate-500">Du <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="{{ $field }}"></label>
     <label class="text-xs text-slate-500">Au <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="{{ $field }}"></label>
-    <button class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Rechercher</button>
-    <a href="{{ route('tp-sessions.history.export', $filters) }}" class="rounded-lg border border-[#12805c] px-5 py-2 font-bold text-[#12805c]">Exporter en Excel</a>
+    <button class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Rechercher</button>
+    <a href="{{ route('tp-sessions.history.export', $filters) }}" class="rounded-lg border border-[#123c80] px-5 py-2 font-bold text-[#123c80]">Exporter en Excel</a>
     @error('to')<span class="text-red-600">{{ $message }}</span>@enderror
 </form>
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-5">
     <p class="mb-3 text-xs text-slate-500">{{ $sessions->total() }} séance(s)</p>
     <table class="w-full text-left">
-        <thead class="bg-[#f4f7f5] text-xs text-slate-500">
+        <thead class="bg-[#f4f5f7] text-xs text-slate-500">
             <tr>
                 @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'État', 'Rapport ou motif', 'Ressources', 'Action'] as $heading)
                     <th class="px-3 py-2">{{ $heading }}</th>
@@ -33,7 +33,7 @@
                     @endforeach
                     <td class="px-3 py-3">
                         @if($session->teacher_id === auth()->id())
-                            <a href="{{ route('tp-sessions.duplicate', $session) }}" class="text-[#12805c]">Dupliquer</a>
+                            <a href="{{ route('tp-sessions.duplicate', $session) }}" class="text-[#123c80]">Dupliquer</a>
                         @endif
                     </td>
                 </tr>

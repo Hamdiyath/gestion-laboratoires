@@ -13,7 +13,7 @@
 @endphp
 
 <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-    <h1 class="text-2xl font-bold text-[#0e3b2e]">Tableau de bord</h1>
+    <h1 class="text-2xl font-bold text-[#0e1f3b]">Tableau de bord</h1>
     <form method="GET" action="{{ route('dashboard') }}">
         <label class="text-xs text-slate-500">Laboratoire
             <select name="laboratory_id" onchange="this.form.submit()" class="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900">
@@ -30,7 +30,7 @@
     @foreach($figures as [$value, $label, $color])
         <div class="rounded-xl border border-slate-200 bg-white p-5">
             <div class="border-l-4 pl-3 {{ $color }}">
-                <p class="text-3xl font-bold text-[#0e3b2e]">{{ $value }}</p>
+                <p class="text-3xl font-bold text-[#0e1f3b]">{{ $value }}</p>
                 <p class="text-slate-500">{{ $label }}</p>
             </div>
         </div>
@@ -40,7 +40,7 @@
 <div class="grid gap-4 lg:grid-cols-2">
     @foreach($panels as $title => $rows)
         <section class="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 class="mb-2 text-base font-bold text-[#0e3b2e]">{{ $title }}</h2>
+            <h2 class="mb-2 text-base font-bold text-[#0e1f3b]">{{ $title }}</h2>
             @forelse($rows as [$name, $detail])
                 <div class="flex justify-between gap-3 border-b border-slate-100 py-3">
                     <span>{{ $name }}</span>

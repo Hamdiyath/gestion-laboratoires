@@ -27,8 +27,8 @@ class DashboardController extends Controller
             'laboratories' => $scope->laboratories($user),
             'selected' => $selected,
             'figures' => [
-                [(clone $equipment)->count(), 'Matériels', 'border-[#12805c]'],
-                [(clone $consumables)->count(), 'Consommables', 'border-[#2f9e44]'],
+                [(clone $equipment)->count(), 'Matériels', 'border-[#123c80]'],
+                [(clone $consumables)->count(), 'Consommables', 'border-[#2f5a9e]'],
                 [$scope->sessions($user, $selected)->where('status', '!=', 'cancelled')
                     ->whereDate('date', '>=', $today->copy()->startOfWeek()->toDateString())
                     ->whereDate('date', '<=', $today->copy()->endOfWeek()->toDateString())

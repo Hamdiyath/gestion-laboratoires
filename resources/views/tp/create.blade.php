@@ -14,7 +14,7 @@
         'end_time' => substr($session->end_time, 0, 5),
     ] : [];
 @endphp
-<h1 class="mb-4 text-2xl font-bold text-[#0e3b2e]">{{ $editing ? 'Modifier le TP '.$session->code : 'Programmer un TP' }}</h1>
+<h1 class="mb-4 text-2xl font-bold text-[#0e1f3b]">{{ $editing ? 'Modifier le TP '.$session->code : 'Programmer un TP' }}</h1>
 
 <form method="POST" action="{{ $editing ? route('tp-sessions.update', $session) : route('tp-sessions.store') }}" class="max-w-4xl rounded-xl border border-slate-200 bg-white p-5">
     @csrf
@@ -43,7 +43,7 @@
     <p class="mt-5 text-xs text-slate-500">Les matériels et consommables prévus seront ajoutés quand ces modules seront disponibles.</p>
 
     <div class="mt-5 flex gap-3">
-        <button type="submit" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">{{ $editing ? 'Enregistrer' : 'Programmer' }}</button>
+        <button type="submit" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">{{ $editing ? 'Enregistrer' : 'Programmer' }}</button>
         <a href="{{ route('tp-sessions.index') }}" class="rounded-lg border border-slate-300 px-5 py-2 text-slate-600">Annuler</a>
     </div>
 </form>
