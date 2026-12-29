@@ -9,7 +9,6 @@ use App\Models\StockMovement;
 use App\Services\InventoryAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController
 {
@@ -84,10 +83,10 @@ class ReportController
             ]);
 
         if ($request->query('format') === 'xlsx') {
-            return Excel::download(new SimpleExport(
+            return (new SimpleExport(
                 ['Laboratoire', 'Désignation', 'Unité', 'Stock', 'Seuil', 'Quantité proposée'],
                 $needs->map(fn ($row) => array_values($row))->all()
-            ), 'etat_de_besoins.xlsx');
+            ))->download('etat_de_besoins.xlsx');
         }
 
         return $needs;

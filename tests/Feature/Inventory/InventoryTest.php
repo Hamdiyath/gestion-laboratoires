@@ -4,14 +4,19 @@ namespace Tests\Feature\Inventory;
 
 use App\Enums\RoleName;
 use App\Models\Consumable;
+use App\Models\Equipment;
 use App\Models\Laboratory;
 use App\Models\User;
 use Database\Seeders\InventorySeeder;
+use DateTimeImmutable;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Laravel\Sanctum\Sanctum;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Reader\XLSX\Reader;
+use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
 class InventoryTest extends TestCase
@@ -84,5 +89,59 @@ class InventoryTest extends TestCase
         $this->getJson("/api/inventory/reports/usage?from=$today&to=$today")->assertOk();
         $this->getJson('/api/inventory/alerts')->assertOk();
         $this->getJson('/api/inventory/needs')->assertOk()->assertJsonCount(1);
+    }
+
+    public function test_l_administrateur_gere_les_categories(): void
+    {
+        $this->login(RoleName::TechnicalAdmin);
+
+        $id = $this->postJson('/api/categories', ['type' => 'equipment', 'name' => 'Informatique'])->assertCreated()->json('id');
+        $this->putJson("/api/categories/$id", ['name' => 'Ordinateurs'])->assertOk();
+        $this->deleteJson("/api/categories/$id")->assertOk()->assertJsonPath('is_active', false);
+    }
+
+    public function test_excel_garde_la_categorie_et_les_dates(): void
+    {
+        $this->loginAsLabHead();
+        $path = tempnam(sys_get_temp_dir(), 'test').'.xlsx';
+        $writer = new Writer;
+        $writer->openToFile($path);
+        $writer->addRow(Row::fromValues(['laboratory_code', 'inventory_code', 'name', 'category', 'acquired_at']));
+        $writer->addRow(Row::fromValues(['LAB-TEST', 'PC-001', '=1+1', 'Moteurs', new DateTimeImmutable('2026-03-15')]));
+        $writer->addRow(Row::fromValues(['', '', '', '', '']));
+        $writer->addRow(Row::fromValues(['LAB-TEST', 'PC-002', 'PC', 'Inexistante', '']));
+        $writer->close();
+
+        $this->post('/api/inventory/import/equipment', ['file' => new UploadedFile($path, 'parc.xlsx', null, null, true)])
+            ->assertOk()->assertJsonPath('imported', 1)->assertJsonPath('errors.0.line', 4);
+
+        $item = Equipment::where('inventory_code', 'PC-001')->firstOrFail();
+        $this->assertSame('Moteurs', $item->category->name);
+        $this->assertSame('2026-03-15', $item->acquired_at->format('Y-m-d'));
+
+        $export = $this->get('/api/inventory/export/equipment')->assertOk()->assertDownload('equipment.xlsx');
+        $reader = new Reader;
+        $reader->open($export->baseResponse->getFile()->getPathname());
+        $rows = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+        }
+
+        $reader->close();
+        $this->assertContains('category', $rows[0]);
+        $this->assertContains('=1+1', array_merge(...$rows));
+    }
+
+    public function test_un_csv_a_points_virgules_est_accepte(): void
+    {
+        $this->loginAsLabHead();
+        $csv = "laboratory_code;name;category;unit\nLAB-TEST;Cosse;Câblage;pièce\n";
+
+        $this->post('/api/inventory/import/consumables', ['file' => UploadedFile::fake()->createWithContent('s.csv', $csv)])
+            ->assertOk()->assertJsonPath('imported', 1);
+        $this->assertNotNull(Consumable::where('name', 'Cosse')->value('category_id'));
     }
 }

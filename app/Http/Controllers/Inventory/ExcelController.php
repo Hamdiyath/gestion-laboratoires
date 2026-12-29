@@ -8,7 +8,6 @@ use App\Models\Consumable;
 use App\Models\Equipment;
 use App\Services\InventoryAccess;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ExcelController
 {
@@ -16,17 +15,17 @@ class ExcelController
     {
         $access->labIds();
 
-        return Excel::download(new SimpleExport($this->headings($type), []), "modele_$type.xlsx");
+        return (new SimpleExport($this->headings($type), []))->download("modele_$type.xlsx");
     }
 
     public function import(Request $request, string $type, InventoryAccess $access)
     {
         $access->labIds();
         $this->headings($type);
-        $request->validate(['file' => 'required|file|mimes:xlsx,xls,csv,txt|max:5120']);
+        $request->validate(['file' => 'required|file|mimes:xlsx,csv,txt|extensions:xlsx,csv,txt|max:5120']);
 
         $import = new InventoryImport($type);
-        Excel::import($import, $request->file('file'));
+        $import->import($request->file('file'));
 
         return response()->json(['imported' => $import->imported, 'errors' => $import->errors]);
     }
@@ -35,8 +34,8 @@ class ExcelController
     {
         $headings = $this->headings($type);
         $query = $access->scope($type === 'equipment'
-            ? Equipment::with('laboratory')
-            : Consumable::with('laboratory', 'unit'));
+            ? Equipment::with('laboratory', 'category')
+            : Consumable::with('laboratory', 'category', 'unit'));
 
         if ($request->filled('laboratory_id')) {
             $query->where('laboratory_id', $request->integer('laboratory_id'));
@@ -48,7 +47,7 @@ class ExcelController
             return array_map(fn ($h) => $values[$h] ?? null, $headings);
         })->all();
 
-        return Excel::download(new SimpleExport($headings, $rows), "$type.xlsx");
+        return (new SimpleExport($headings, $rows))->download("$type.xlsx");
     }
 
     public function sheet(Equipment $equipment, InventoryAccess $access)
@@ -58,13 +57,14 @@ class ExcelController
         $rows = collect(InventoryImport::HEADINGS['equipment'])
             ->map(fn ($h) => [$h, $values[$h] ?? null])->all();
 
-        return Excel::download(new SimpleExport(['Champ', 'Valeur'], $rows), "fiche_{$equipment->id}.xlsx");
+        return (new SimpleExport(['Champ', 'Valeur'], $rows))->download("fiche_{$equipment->id}.xlsx");
     }
 
     private function values($item): array
     {
         $values = $item->toArray();
         $values['laboratory_code'] = $item->laboratory->code;
+        $values['category'] = $item->category?->name;
 
         if ($item instanceof Consumable) {
             $values['unit'] = $item->unit->name;
