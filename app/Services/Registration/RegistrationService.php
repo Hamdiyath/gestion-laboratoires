@@ -17,7 +17,7 @@ use Throwable;
 /** Auto-inscription : demande du code, puis création du compte. */
 class RegistrationService
 {
-    public const OTP_MINUTES = 10;
+    public const OTP_MINUTES = 5;
 
     public const MAX_ATTEMPTS = 5;
 
