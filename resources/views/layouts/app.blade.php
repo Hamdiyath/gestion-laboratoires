@@ -39,6 +39,7 @@
         <label for="menu" class="cursor-pointer text-3xl leading-none md:hidden" aria-hidden="true">☰</label>
     </header>
 
+    @unless($forced ?? false)
     <nav aria-label="Menu principal" class="hidden flex-col border-b border-slate-200 bg-white px-3 peer-checked:flex md:flex md:flex-row md:gap-2 md:overflow-x-auto md:px-9">
         @foreach($menu as [$label, $url, $allowed])
             @if(array_intersect($roles, $allowed))
@@ -47,6 +48,7 @@
             @endif
         @endforeach
     </nav>
+    @endunless
 
     <main class="p-4 md:px-9 md:py-6">@yield('content')</main>
 </body>
