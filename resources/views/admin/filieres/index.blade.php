@@ -3,11 +3,13 @@
 @section('title', 'Filières')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
-    @include('admin.partials.list', [
+    @include('admin.partials.ref-list', [
         'title' => 'Filières',
-        'createUrl' => '/admin/filieres/create',
-        'headings' => ['Code', 'Nom', 'Département', 'Responsable'],
-        'rows' => [[['GEI-IT', 'Informatique et Télécommunication', 'Génie Électrique', 'Agossou Sena'], true]],
+        'base' => 'admin.filieres',
+        'columns' => [
+            'Code' => fn ($item) => $item->code,
+            'Nom' => fn ($item) => $item->name,
+            'Département' => fn ($item) => $item->department?->name,
+        ],
     ])
 @endsection

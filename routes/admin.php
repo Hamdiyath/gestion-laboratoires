@@ -1,6 +1,17 @@
 <?php
 
+use App\Http\Controllers\Referentials\LaboratoryController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/admin/laboratories', 'admin.laboratories.index')->name('admin.laboratories.index');
-Route::view('/admin/laboratories/create', 'admin.laboratories.create')->name('admin.laboratories.create');
+Route::middleware(['auth', 'role:technical_admin'])
+    ->prefix('admin/laboratories')
+    ->name('admin.laboratories.')
+    ->controller(LaboratoryController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{laboratory}/edit', 'edit')->name('edit')->whereNumber('laboratory');
+        Route::put('/{laboratory}', 'update')->name('update')->whereNumber('laboratory');
+        Route::patch('/{laboratory}/status', 'status')->name('status')->whereNumber('laboratory');
+    });
