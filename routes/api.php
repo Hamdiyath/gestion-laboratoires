@@ -8,5 +8,5 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 require __DIR__.'/inventory.php';
-
+require __DIR__.'/incidents-api.php';
 require __DIR__.'/api_access.php';
