@@ -7,7 +7,6 @@ use App\Models\Equipment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class ReportScreensTest extends TestCase
@@ -40,11 +39,8 @@ class ReportScreensTest extends TestCase
         $this->actingAs($head)->get(route('search'))->assertOk();
         $this->actingAs($head)->get(route('search', ['module' => 'consumables']))->assertOk();
 
-        Excel::fake();
-        $this->actingAs($head)->get(route('reports.needs', ['format' => 'xlsx']))->assertOk();
-        Excel::assertDownloaded('etat_de_besoins.xlsx');
-        $this->actingAs($head)->get(route('search', ['format' => 'xlsx']))->assertOk();
-        Excel::assertDownloaded('consultation.xlsx');
+        $this->actingAs($head)->get(route('reports.needs', ['format' => 'xlsx']))->assertOk()->assertDownload('etat_de_besoins.xlsx');
+        $this->actingAs($head)->get(route('search', ['format' => 'xlsx']))->assertOk()->assertDownload('consultation.xlsx');
     }
 
     public function test_le_journal_est_reserve_a_l_administrateur(): void

@@ -8,7 +8,6 @@ use App\Models\Consumable;
 use App\Models\Equipment;
 use App\Services\Reports\ReportScope;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
 
 class NeedsController extends Controller
 {
@@ -30,7 +29,7 @@ class NeedsController extends Controller
                 ->concat($equipment->map(fn ($e) => ['Matériel hors service', $e->laboratory->name, $e->name, $e->inventory_code, __(SearchController::EQUIPMENT_STATUSES[$e->status] ?? $e->status)]))
                 ->all();
 
-            return Excel::download(new SimpleExport(['Besoin', 'Laboratoire', 'Désignation', 'Stock ou code', 'Détail'], $rows), 'etat_de_besoins.xlsx');
+            return (new SimpleExport(['Besoin', 'Laboratoire', 'Désignation', 'Stock ou code', 'Détail'], $rows))->download('etat_de_besoins.xlsx');
         }
 
         return view('reports.needs', [

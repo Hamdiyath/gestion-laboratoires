@@ -11,10 +11,10 @@ Route::get('/', function () {
 
 Route::view('/login', 'auth.login')->name('login');
 Route::get('/dashboard', \App\Http\Controllers\Reports\DashboardController::class)->middleware('auth')->name('dashboard');
-require __DIR__.'/admin.php';
-require __DIR__.'/tp.php';
-require __DIR__.'/reports.php';
-require __DIR__.'/edit.php';
+Route::middleware('auth')->group(base_path('routes/admin.php'));
+Route::middleware('auth')->group(base_path('routes/tp.php'));
+Route::middleware('auth')->group(base_path('routes/reports.php'));
+Route::middleware('auth')->group(base_path('routes/edit.php'));
 Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:login'])->name('login.store');
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::middleware('guest')->group(function () {
@@ -35,6 +35,7 @@ Route::middleware('guest')->group(function () {
 
 require __DIR__.'/accounts.php';
 
+require __DIR__.'/profile.php';
 require __DIR__.'/registration.php';
 
 require __DIR__.'/referentials.php';

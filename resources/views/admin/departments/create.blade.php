@@ -1,13 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Nouveau département')
+@section('title', 'Département')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
-    @include('admin.partials.form', [
-        'title' => 'Nouveau département',
-        'backUrl' => '/admin/departments',
+    @include('admin.partials.ref-form', [
+        'title' => isset($values) ? 'Modifier le département' : 'Nouveau département',
+        'base' => 'admin.departments',
         'codeMax' => 10,
-        'selects' => [['head_id', 'Chef de département', false, false, ['Dossou Afi']]],
+        'selects' => [['head_id', 'Chef de département', false, false, $heads]],
     ])
 @endsection

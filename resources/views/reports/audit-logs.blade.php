@@ -14,7 +14,7 @@
     <label class="text-xs text-slate-500">Au <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="mt-1 block {{ $field }}"></label>
     <select name="user_id" aria-label="Utilisateur" class="{{ $field }}">
         <option value="">Utilisateur</option>
-        @foreach($users as $user)
+        @foreach(\App\Models\User::orderBy('name')->get() as $user)
             <option value="{{ $user->id }}" @selected(($filters['user_id'] ?? '') == $user->id)>{{ $user->name }} {{ $user->first_name }}</option>
         @endforeach
     </select>
@@ -27,13 +27,12 @@
         </select>
     @endforeach
     <button class="{{ $button }}">Filtrer</button>
-    <button name="format" value="xlsx" class="{{ $button }}">Exporter Excel</button>
 </form>
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-5">
     <table class="w-full text-left">
         <thead class="bg-[#f4f5f7] text-xs text-slate-500"><tr><th class="px-3 py-2">Date</th><th class="px-3 py-2">Utilisateur</th><th class="px-3 py-2">Action</th><th class="px-3 py-2">Module</th><th class="px-3 py-2">Adresse réseau</th></tr></thead>
         <tbody>
-            @forelse($logs as $log)
+            @forelse($items as $log)
                 <tr class="border-b border-slate-100">
                     <td class="px-3 py-3">{{ $log->created_at?->format('d/m/Y H:i') }}</td>
                     <td class="px-3 py-3">{{ $log->user?->name }} {{ $log->user?->first_name }}</td>
@@ -46,6 +45,6 @@
             @endforelse
         </tbody>
     </table>
-    <div class="mt-3">{{ $logs->links() }}</div>
+    <div class="mt-3">{{ $items->links() }}</div>
 </div>
 @endsection

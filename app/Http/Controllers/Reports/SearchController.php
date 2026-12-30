@@ -14,7 +14,6 @@ use App\Services\Auth\AccessScope;
 use App\Services\Reports\ReportScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Maatwebsite\Excel\Facades\Excel;
 
 class SearchController extends Controller
 {
@@ -67,7 +66,7 @@ class SearchController extends Controller
         };
 
         if (($filters['format'] ?? null) === 'xlsx') {
-            return Excel::download(new SimpleExport(['Code', 'Désignation', 'Laboratoire', 'Date'], $rows->all()), 'consultation.xlsx');
+            return (new SimpleExport(['Code', 'Désignation', 'Laboratoire', 'Date'], $rows->all()))->download('consultation.xlsx');
         }
 
         return view('reports.search', [

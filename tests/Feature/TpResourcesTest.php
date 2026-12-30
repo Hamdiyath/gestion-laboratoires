@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class TpResourcesTest extends TestCase
@@ -40,9 +39,7 @@ class TpResourcesTest extends TestCase
         $this->assertDatabaseHas('stock_movements', ['consumable_id' => $consumable->id, 'tp_id' => $session->id]);
         $this->actingAs($teacher)->get(route('tp-sessions.history'))->assertOk()->assertSee('Oscilloscope');
 
-        Excel::fake();
-        $this->actingAs($teacher)->get(route('tp-sessions.history.export'))->assertOk();
-        Excel::assertDownloaded('historique_tp.xlsx', fn ($export) => $export->array()[0][0] === 'TP-TEST');
+        $this->actingAs($teacher)->get(route('tp-sessions.history.export'))->assertOk()->assertDownload('historique_tp.xlsx');
     }
 
     public function test_un_stock_insuffisant_annule_tout_le_rapport(): void

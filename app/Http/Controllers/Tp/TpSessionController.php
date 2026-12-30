@@ -18,7 +18,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
-use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TpSessionController extends Controller
@@ -124,10 +123,10 @@ class TpSessionController extends Controller
             $session->consumables->map(fn ($item) => $item->name.' : '.(float) $item->pivot->quantity.' '.$item->unit?->name)->implode(', '),
         ])->all();
 
-        return Excel::download(new SimpleExport(
+        return (new SimpleExport(
             ['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Filière', 'Date', 'Début', 'Fin', 'État', 'Rapport ou motif', 'Matériels', 'Consommables'],
             $rows,
-        ), 'historique_tp.xlsx');
+        ))->download('historique_tp.xlsx');
     }
 
     private function historyQuery(Request $request): array
