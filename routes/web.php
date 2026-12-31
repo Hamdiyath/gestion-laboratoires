@@ -5,16 +5,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
 
 Route::view('/login', 'auth.login')->name('login');
 Route::get('/dashboard', \App\Http\Controllers\Reports\DashboardController::class)->middleware('auth')->name('dashboard');
 Route::middleware('auth')->group(base_path('routes/admin.php'));
 Route::middleware('auth')->group(base_path('routes/tp.php'));
 Route::middleware('auth')->group(base_path('routes/reports.php'));
-Route::middleware('auth')->group(base_path('routes/edit.php'));
 Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:login'])->name('login.store');
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::middleware('guest')->group(function () {

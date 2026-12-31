@@ -12,6 +12,7 @@ use App\Models\TpSession;
 use App\Models\User;
 use App\Services\Audit\ActionLogger;
 use App\Services\Auth\AccessScope;
+use App\Services\Tp\PlannableResources;
 use App\Services\Tp\TpScheduler;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -53,7 +54,7 @@ class TpSessionController extends Controller
         }
 
         return view('tp.index', [
-            'sessions' => $visible->with(['laboratory', 'classe', 'teacher'])
+            'sessions' => $visible->with(['laboratory', 'classe', 'teacher', 'plannedEquipment', 'plannedConsumables.unit'])
                 ->orderBy('date')->orderBy('start_time')->paginate(25)->withQueryString(),
             'laboratories' => $all->pluck('laboratory')->unique('id'),
             'classes' => $all->pluck('classe')->unique('id'),
@@ -67,18 +68,20 @@ class TpSessionController extends Controller
     {
         $user = $request->user();
 
+        $laboratories = Laboratory::where('department_id', $user->department_id)
+            ->where('is_active', true)->orderBy('name')->get();
+
         return view('tp.create', [
-            'laboratories' => Laboratory::where('department_id', $user->department_id)
-                ->where('is_active', true)->orderBy('name')->get(),
+            'laboratories' => $laboratories,
             'classes' => Classe::whereIn('id', $this->scope->classeIds($user))
                 ->where('is_active', true)->orderBy('name')->get(),
-        ]);
+        ] + PlannableResources::forForm($laboratories->modelKeys()));
     }
 
     public function store(StoreTpSessionRequest $request, TpScheduler $scheduler, ActionLogger $logger): RedirectResponse
     {
         $user = $request->user();
-        $data = $request->validated();
+        $data = $request->sessionData();
 
         // Hors périmètre : 404, sans révéler l'existence de la donnée.
         abort_unless(in_array((int) $data['classe_id'], $this->scope->classeIds($user), true), 404);
@@ -90,6 +93,7 @@ class TpSessionController extends Controller
             'filiere_id' => Classe::findOrFail($data['classe_id'])->filiere_id,
             'teacher_id' => $user->id,
         ], $user->id);
+        $request->syncPlanned($session);
 
         $logger->record('tp.created', 'tp', after: ['code' => $session->code]);
 

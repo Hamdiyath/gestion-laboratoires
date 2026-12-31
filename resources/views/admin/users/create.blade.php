@@ -50,14 +50,14 @@
         </section>
 
         <fieldset class="{{ $card }}">
-            <h2 class="mb-4 text-lg font-bold text-[#0e3b2e]">Quel est son rôle ? *</h2>
+            <h2 class="mb-4 text-lg font-bold text-[#0e1f3b]">Quel est son rôle ? *</h2>
             @error('roles')<p class="mb-3 text-xs text-red-600">{{ $message }}</p>@enderror
             <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach(RoleName::cases() as $role)
                     @php([$needs, $icon] = $meta[$role->label()] ?? ['', 'M5 12h14'])
-                    <label class="group relative cursor-pointer rounded-2xl border-2 border-slate-200 p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 has-[:checked]:border-[#12805c] has-[:checked]:bg-emerald-50 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-emerald-200">
-                        <input type="checkbox" name="roles[]" value="{{ $role->value }}" data-label="{{ $role->label() }}" data-needs="{{ $needs }}" @checked(in_array($role->value, old('roles', $values['roles'] ?? []))) class="absolute right-3 top-3 size-4 accent-[#12805c]">
-                        <span class="flex size-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700 transition group-has-[:checked]:bg-[#12805c] group-has-[:checked]:text-white">
+                    <label class="group relative cursor-pointer rounded-2xl border-2 border-slate-200 p-4 transition hover:-translate-y-0.5 hover:border-blue-300 has-[:checked]:border-[#123c80] has-[:checked]:bg-blue-50 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-blue-200">
+                        <input type="checkbox" name="roles[]" value="{{ $role->value }}" data-label="{{ $role->label() }}" data-needs="{{ $needs }}" @checked(in_array($role->value, old('roles', $values['roles'] ?? []))) class="absolute right-3 top-3 size-4 accent-[#123c80]">
+                        <span class="flex size-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700 transition group-has-[:checked]:bg-[#123c80] group-has-[:checked]:text-white">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true"><path d="{{ $icon }}"/></svg>
                         </span>
                         <span class="mt-3 block font-semibold text-slate-800">{{ $role->label() }}</span>
@@ -108,7 +108,7 @@
                 <p id="places" class="mt-4 border-t border-dashed border-slate-200 pt-4 text-xs text-slate-500"></p>
             </div>
         </div>
-        <button type="submit" class="mt-4 w-full rounded-xl bg-[#12805c] py-3 font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-[#0e3b2e]">{{ isset($values) ? 'Enregistrer' : 'Créer le compte' }}</button>
+        <button type="submit" class="mt-4 w-full rounded-xl bg-[#123c80] py-3 font-bold text-white shadow-lg shadow-blue-900/20 transition hover:bg-[#0e1f3b]">{{ isset($values) ? 'Enregistrer' : 'Créer le compte' }}</button>
         <a href="{{ url('/admin/users') }}" class="mt-2 block py-2 text-center text-slate-500">Annuler</a>
         @unless(isset($values))
             <p class="text-center text-xs text-slate-500">La personne recevra un e-mail d’invitation pour choisir son mot de passe.</p>

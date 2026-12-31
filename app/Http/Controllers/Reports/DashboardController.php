@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Consumable;
 use App\Models\Equipment;
+use App\Models\Incident;
 use App\Services\Reports\ReportScope;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,6 +24,9 @@ class DashboardController extends Controller
         $consumables = Consumable::whereIn('laboratory_id', $labs);
         $outOfService = (clone $equipment)->where('status', '!=', 'in_service');
 
+        $incidents = Incident::query()->visibleTo($user)->unresolved()
+            ->when($selected, fn ($query) => $query->where('laboratory_id', $selected));
+
         return view('dashboard', [
             'laboratories' => $scope->laboratories($user),
             'selected' => $selected,
@@ -34,6 +38,7 @@ class DashboardController extends Controller
                     ->whereDate('date', '<=', $today->copy()->endOfWeek()->toDateString())
                     ->count(), 'TP cette semaine', 'border-[#f2a900]'],
                 [(clone $outOfService)->count(), 'Matériels hors service', 'border-red-600'],
+                [(clone $incidents)->count(), 'Incidents non résolus', 'border-red-600'],
             ],
             'lowStock' => (clone $consumables)->with('unit')->lowStock()->orderBy('name')->limit(10)->get(),
             'expiring' => (clone $consumables)->where('quantity', '>', 0)
@@ -42,6 +47,7 @@ class DashboardController extends Controller
             'missingReports' => $scope->sessions($user, $selected)->with('teacher')
                 ->where('status', 'approved')->whereDate('date', '<', $today->toDateString())
                 ->orderBy('date')->limit(10)->get(),
+            'incidents' => $incidents->with('equipment')->orderBy('occurred_on')->limit(10)->get(),
             'outOfService' => $outOfService->with('laboratory')->orderBy('name')->limit(10)->get(),
         ]);
     }

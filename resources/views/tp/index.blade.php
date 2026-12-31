@@ -49,7 +49,10 @@
             @forelse($sessions as $session)
                 <tr class="border-b border-slate-100">
                     <td class="px-3 py-3">{{ $session->code }}</td>
-                    <td class="px-3 py-3">{{ $session->title }}</td>
+                    <td class="px-3 py-3">{{ $session->title }}
+                        @php($prevus = $session->plannedEquipment->pluck('name')->concat($session->plannedConsumables->map(fn ($item) => $item->name.' : '.(float) $item->pivot->quantity.' '.$item->unit?->name)))
+                        @if($prevus->isNotEmpty())<span class="block text-xs text-slate-500">Prévu : {{ $prevus->implode(', ') }}</span>@endif
+                    </td>
                     <td class="px-3 py-3">{{ $session->teacher->name }} {{ $session->teacher->first_name }}</td>
                     <td class="px-3 py-3">{{ $session->laboratory->name }}</td>
                     <td class="px-3 py-3">{{ $session->classe->name }}</td>

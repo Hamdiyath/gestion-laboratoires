@@ -19,7 +19,7 @@
         <legend class="text-xs text-slate-500">Matériels utilisés</legend>
         @forelse($equipment as $item)
             <label class="mt-2 flex gap-2 text-sm">
-                <input type="checkbox" name="equipment_ids[]" value="{{ $item->id }}" @checked(in_array($item->id, (array) old('equipment_ids', [])))>
+                <input type="checkbox" name="equipment_ids[]" value="{{ $item->id }}" @checked(in_array($item->id, (array) old('equipment_ids', $errors->any() ? [] : $session->plannedEquipment->modelKeys())))>
                 {{ $item->name }} ({{ $item->inventory_code }})
             </label>
         @empty
@@ -31,13 +31,15 @@
         <legend class="text-xs text-slate-500">Consommables utilisés (quantité)</legend>
         @forelse($consumables as $item)
             <label class="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                <span class="w-64">{{ $item->name }} (stock : {{ $item->quantity }} {{ $item->unit?->name }})</span>
+                <span class="w-64">{{ $item->name }} (stock : {{ $item->quantity }} {{ $item->unit?->name }})@if($prevu = $session->plannedConsumables->firstWhere('id', $item->id)) · prévu : {{ (float) $prevu->pivot->quantity }}@endif</span>
                 <input type="number" name="consumed[{{ $item->id }}]" value="{{ old('consumed.'.$item->id) }}" min="0" max="{{ $item->quantity }}" step="0.001" class="w-32 {{ $field }}">
             </label>
         @empty
             <p class="mt-2 text-sm text-slate-500">Aucun consommable dans ce laboratoire.</p>
         @endforelse
     </fieldset>
+
+    <p class="mt-4 text-sm"><a href="{{ route('incidents.create') }}" target="_blank" class="font-bold text-[#123c80] underline">Signaler un incident ou une panne</a></p>
 
     <div class="mt-5 flex gap-3">
         <button type="submit" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Enregistrer le rapport</button>

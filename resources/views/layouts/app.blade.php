@@ -8,8 +8,8 @@
 </head>
 <body class="min-h-screen bg-[#f4f5f7] text-sm text-slate-900">
     @php
-        // Rôles du compte connecté ; valeurs d'exemple tant que la connexion (M1) n'est pas reliée
-        $roles = auth()->user()?->roles->pluck('name')->all() ?? ['technical_admin', 'laboratory_head'];
+        // Rôles du compte connecté.
+        $roles = auth()->user()?->roles->pluck('name')->all() ?? [];
 
         $all = ['department_head', 'laboratory_head', 'teacher', 'class_head'];
         $managers = ['department_head', 'laboratory_head'];
@@ -21,7 +21,6 @@
             ['Import / Export Excel', '/inventory/excel', $managers],
             ['Travaux pratiques', '/tp-sessions', $all],
             ['Incidents', '/incidents', ['department_head', 'laboratory_head', 'teacher', 'class_head', 'technical_admin']],
-            ['Rapports', '#', ['department_head', 'laboratory_head', 'class_head']],
             ['États de besoins', '/reports/needs', $managers],
             ['Consultation', '/search', $all],
             ['Administration', '/admin/users', ['technical_admin']],

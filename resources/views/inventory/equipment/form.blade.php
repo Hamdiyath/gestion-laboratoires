@@ -5,8 +5,8 @@
 @section('content')
 @php($field = 'mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm')
 <div class="mb-4">
-    <a href="{{ route('inventory.equipment.index') }}" class="text-sm font-semibold text-[#12805c]">← Inventaire matériel</a>
-    <h1 class="mt-2 text-2xl font-bold text-[#0e3b2e]">{{ $equipment->exists ? 'Modifier la fiche matériel' : 'Ajouter un matériel' }}</h1>
+    <a href="{{ route('inventory.equipment.index') }}" class="text-sm font-semibold text-[#123c80]">← Inventaire matériel</a>
+    <h1 class="mt-2 text-2xl font-bold text-[#0e1f3b]">{{ $equipment->exists ? 'Modifier la fiche matériel' : 'Ajouter un matériel' }}</h1>
 </div>
 <form method="POST" action="{{ $equipment->exists ? route('inventory.equipment.update', $equipment) : route('inventory.equipment.store') }}" enctype="multipart/form-data" class="max-w-4xl rounded-xl border border-slate-200 bg-white p-6">
     @csrf
@@ -29,6 +29,6 @@
         <label class="text-xs text-slate-600 md:col-span-2">Photo (JPG, PNG ou WebP, 4 Mo maximum)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="{{ $field }}">@error('photo')<span class="text-red-700">{{ $message }}</span>@enderror</label>
         @if($equipment->photo_url)<div class="md:col-span-2"><img src="{{ $equipment->photo_url }}" alt="Photo de {{ $equipment->name }}" class="max-h-56 rounded-lg object-contain"></div>@endif
     </div>
-    <div class="mt-6 flex gap-3"><button class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">{{ $equipment->exists ? 'Enregistrer les modifications' : 'Ajouter à l’inventaire' }}</button><a href="{{ route('inventory.equipment.index') }}" class="rounded-lg border border-slate-300 px-5 py-2">Annuler</a></div>
+    <div class="mt-6 flex gap-3"><button class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">{{ $equipment->exists ? 'Enregistrer les modifications' : 'Ajouter à l’inventaire' }}</button><a href="{{ route('inventory.equipment.index') }}" class="rounded-lg border border-slate-300 px-5 py-2">Annuler</a></div>
 </form>
 @endsection

@@ -11,6 +11,7 @@ use App\Models\TpSession;
 use App\Models\User;
 use App\Services\Audit\ActionLogger;
 use App\Services\Auth\AccessScope;
+use App\Services\Tp\PlannableResources;
 use App\Services\Tp\TpScheduler;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class TpEditController extends Controller
     {
         $user = $request->user();
         $this->checkEditable($user, $tpSession);
-        $data = $request->validated();
+        $data = $request->sessionData();
 
         abort_unless(in_array((int) $data['classe_id'], $this->scope->classeIds($user), true), 404);
         abort_unless(Laboratory::whereKey($data['laboratory_id'])
@@ -51,6 +52,7 @@ class TpEditController extends Controller
             $user->id,
             $tpSession
         );
+        $request->syncPlanned($tpSession);
 
         $logger->record('tp.updated', 'tp', after: ['code' => $tpSession->code]);
 
@@ -59,14 +61,16 @@ class TpEditController extends Controller
 
     private function form(User $user, TpSession $session, bool $editing): View
     {
+        $laboratories = Laboratory::where('department_id', $user->department_id)
+            ->where('is_active', true)->orderBy('name')->get();
+
         return view('tp.create', [
             'session' => $session,
             'editing' => $editing,
-            'laboratories' => Laboratory::where('department_id', $user->department_id)
-                ->where('is_active', true)->orderBy('name')->get(),
+            'laboratories' => $laboratories,
             'classes' => Classe::whereIn('id', $this->scope->classeIds($user))
                 ->where('is_active', true)->orderBy('name')->get(),
-        ]);
+        ] + PlannableResources::forForm($laboratories->modelKeys()));
     }
 
     private function checkEditable(User $user, TpSession $session): void

@@ -7,12 +7,12 @@
 @php($field = 'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm')
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold text-[#0e3b2e]">Utilisateurs</h1>
-    <a href="{{ route('admin.users.create') }}" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Ajouter un utilisateur</a>
+    <h1 class="text-2xl font-bold text-[#0e1f3b]">Utilisateurs</h1>
+    <a href="{{ route('admin.users.create') }}" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Ajouter un utilisateur</a>
 </div>
 
 @if(session('status'))
-    <p role="status" class="mb-4 rounded-lg bg-emerald-100 px-4 py-3 text-emerald-800">{{ session('status') }}</p>
+    <p role="status" class="mb-4 rounded-lg bg-blue-100 px-4 py-3 text-blue-800">{{ session('status') }}</p>
 @endif
 @if(session('warning'))
     <p role="alert" class="mb-4 rounded-lg bg-amber-100 px-4 py-3 text-amber-800">{{ session('warning') }}</p>
@@ -36,7 +36,7 @@
             <option value="{{ $size }}" @selected(($filters['per_page'] ?? 25) == $size)>{{ $size }} par page</option>
         @endforeach
     </select>
-    <button class="rounded-lg border border-[#12805c] px-5 py-2 font-bold text-[#12805c]">Filtrer</button>
+    <button class="rounded-lg border border-[#123c80] px-5 py-2 font-bold text-[#123c80]">Filtrer</button>
 </form>
 
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4">
@@ -56,11 +56,11 @@
                     <td class="px-3 py-3">{{ $user->roles->map(fn ($role) => $roles[$role->name] ?? $role->name)->join(', ') }}</td>
                     <td class="px-3 py-3">{{ $user->department?->name }}</td>
                     <td class="px-3 py-3">
-                        <span class="rounded-full px-3 py-1 text-xs {{ $user->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700' }}">{{ $user->is_active ? 'Actif' : 'Inactif' }}</span>
+                        <span class="rounded-full px-3 py-1 text-xs {{ $user->is_active ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-700' }}">{{ $user->is_active ? 'Actif' : 'Inactif' }}</span>
                     </td>
                     <td class="px-3 py-3">
                         <div class="flex gap-3 whitespace-nowrap">
-                            <a href="{{ route('admin.users.edit', $user) }}" class="text-[#12805c]">Modifier</a>
+                            <a href="{{ route('admin.users.edit', $user) }}" class="text-[#123c80]">Modifier</a>
                             @if($user->is_active && $user->last_login_at === null)
                                 <form method="POST" action="{{ route('admin.users.invitation', $user) }}">
                                     @csrf
@@ -71,7 +71,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="is_active" value="{{ $user->is_active ? 0 : 1 }}">
-                                <button class="{{ $user->is_active ? 'text-red-600' : 'text-[#12805c]' }}">{{ $user->is_active ? 'Désactiver' : 'Réactiver' }}</button>
+                                <button class="{{ $user->is_active ? 'text-red-600' : 'text-[#123c80]' }}">{{ $user->is_active ? 'Désactiver' : 'Réactiver' }}</button>
                             </form>
                         </div>
                     </td>

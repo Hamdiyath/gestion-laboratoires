@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Enums\IncidentStatus;
 use App\Enums\TpStatus;
 use App\Exports\SimpleExport;
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
 use App\Models\Equipment;
 use App\Models\Filiere;
+use App\Models\Incident;
 use App\Models\StockMovement;
 use App\Models\TpSession;
 use App\Services\Auth\AccessScope;
@@ -17,7 +19,7 @@ use Illuminate\Support\Carbon;
 
 class SearchController extends Controller
 {
-    public const MODULES = ['equipment' => 'Matériels ajoutés', 'consumables' => 'Consommables utilisés', 'tp_sessions' => 'TP réalisés'];
+    public const MODULES = ['equipment' => 'Matériels ajoutés', 'consumables' => 'Consommables utilisés', 'tp_sessions' => 'TP réalisés', 'incidents' => 'Incidents signalés'];
 
     public const EQUIPMENT_STATUSES = ['in_service' => 'En service', 'broken' => 'En panne', 'lost' => 'Perdu', 'retired' => 'Réformé'];
 
@@ -56,6 +58,12 @@ class SearchController extends Controller
                     $m->consumable->laboratory->name,
                     $m->created_at->format('d/m/Y'),
                 ]),
+            'incidents' => Incident::query()->visibleTo($user)->with(['equipment', 'laboratory'])
+                ->when($filters['laboratory_id'] ?? null, fn ($q, $id) => $q->where('laboratory_id', $id))
+                ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+                ->whereDate('occurred_on', '>=', $from->toDateString())->whereDate('occurred_on', '<=', $to->toDateString())
+                ->orderBy('occurred_on')->get()
+                ->map(fn ($i) => [$i->code, $i->type->label().' : '.$i->equipment?->name, $i->laboratory?->name, $i->occurred_on->format('d/m/Y')]),
             default => $scope->sessions($user, $filters['laboratory_id'] ?? null)->with('laboratory')
                 ->whereDate('date', '>=', $from->toDateString())->whereDate('date', '<=', $to->toDateString())
                 ->where('status', $filters['status'] ?? TpStatus::Completed->value)
@@ -76,7 +84,8 @@ class SearchController extends Controller
             'laboratories' => $scope->laboratories($user),
             'filieres' => Filiere::whereIn('id', $access->filiereIds($user))->orderBy('name')->get(),
             'classes' => Classe::whereIn('id', $access->classeIds($user))->orderBy('name')->get(),
-            'statuses' => collect(TpStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all() + self::EQUIPMENT_STATUSES,
+            'statuses' => collect(TpStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all() + self::EQUIPMENT_STATUSES
+                + collect(IncidentStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all(),
         ]);
     }
 }

@@ -48,6 +48,16 @@ class TpSession extends Model
         return $this->belongsToMany(Consumable::class, 'tp_session_consumables')->withPivot('quantity');
     }
 
+    public function plannedEquipment(): BelongsToMany
+    {
+        return $this->belongsToMany(Equipment::class, 'tp_session_planned_equipment');
+    }
+
+    public function plannedConsumables(): BelongsToMany
+    {
+        return $this->belongsToMany(Consumable::class, 'tp_session_planned_consumables')->withPivot('quantity');
+    }
+
     public function report(): HasOne
     {
         return $this->hasOne(TpReport::class);
