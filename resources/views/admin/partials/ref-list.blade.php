@@ -2,7 +2,9 @@
 @php($field = 'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold text-[#0e1f3b]">{{ $title }}</h1>
-    <a href="{{ route($base.'.create') }}" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Ajouter</a>
+    @if($canCreate ?? true)
+        <a href="{{ route($base.'.create') }}" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Ajouter</a>
+    @endif
 </div>
 
 @if(session('status'))
@@ -43,12 +45,14 @@
                     <td class="px-3 py-3">
                         <div class="flex gap-3 whitespace-nowrap">
                             <a href="{{ route($base.'.edit', $item) }}" class="text-[#123c80]">Modifier</a>
+                            @if(! isset($canManage) || $canManage($item))
                             <form method="POST" action="{{ route($base.'.status', $item) }}" @if($item->is_active) onsubmit="return confirm('Désactiver cet élément ?')" @endif>
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="is_active" value="{{ $item->is_active ? 0 : 1 }}">
                                 <button class="{{ $item->is_active ? 'text-red-600' : 'text-[#123c80]' }}">{{ $item->is_active ? 'Désactiver' : 'Réactiver' }}</button>
                             </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

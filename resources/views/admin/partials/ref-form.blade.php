@@ -8,6 +8,7 @@
     <p class="mb-4 text-xs text-slate-500">Les champs marqués * sont obligatoires.</p>
 
     <div class="grid gap-4 md:grid-cols-2">
+        @if($full ?? true)
         <label class="text-xs text-slate-500">Nom *
             <input name="name" value="{{ old('name', $values['name'] ?? '') }}" required class="{{ $field }}">
             @error('name')<span class="text-red-600">{{ $message }}</span>@enderror
@@ -28,6 +29,8 @@
                 @error($name)<span class="text-red-600">{{ $message }}</span>@enderror
             </label>
         @endforeach
+
+        @endif
 
         @if($withLocation ?? false)
             <label class="text-xs text-slate-500">Localisation
