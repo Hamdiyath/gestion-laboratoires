@@ -6,7 +6,6 @@ use App\Enums\EquipmentStatus;
 use App\Enums\IncidentSeverity;
 use App\Enums\IncidentStatus;
 use App\Enums\IncidentType;
-use App\Enums\RoleName;
 use App\Services\Auth\AccessScope;
 use App\Services\IncidentListing;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -96,7 +95,6 @@ class Incident extends Model
 
     /**
      * Managers see incidents from their laboratories; other users see incidents they reported.
-     * Technical administrators can see every incident.
      *
      * @param  Builder<self>  $query
      * @return Builder<self>
@@ -104,10 +102,6 @@ class Incident extends Model
     #[Scope]
     protected function visibleTo(Builder $query, User $user): Builder
     {
-        if ($user->hasRole(RoleName::TechnicalAdmin)) {
-            return $query;
-        }
-
         $laboratoryIds = app(AccessScope::class)->laboratoryIds($user);
 
         return $query->where(fn (Builder $query) => $query

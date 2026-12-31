@@ -33,10 +33,6 @@ class IncidentPolicy
             return false;
         }
 
-        if ($user->hasRole(RoleName::TechnicalAdmin)) {
-            return true;
-        }
-
         if (! $user->hasRole(RoleName::DepartmentHead) && ! $user->hasRole(RoleName::LaboratoryHead)) {
             return false;
         }
@@ -51,12 +47,9 @@ class IncidentPolicy
 
     private function hasIncidentAccess(User $user): bool
     {
-        foreach (RoleName::cases() as $role) {
-            if ($user->hasRole($role)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $user->hasRole(RoleName::DepartmentHead)
+            || $user->hasRole(RoleName::LaboratoryHead)
+            || $user->hasRole(RoleName::Teacher)
+            || $user->hasRole(RoleName::ClassHead);
     }
 }

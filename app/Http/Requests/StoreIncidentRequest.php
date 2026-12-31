@@ -29,9 +29,7 @@ class StoreIncidentRequest extends FormRequest
         $equipmentCode = Rule::exists('equipment', 'inventory_code');
         $user = $this->user();
 
-        if ($user !== null
-            && ! $user->hasRole(RoleName::TechnicalAdmin)
-            && ($user->hasRole(RoleName::DepartmentHead) || $user->hasRole(RoleName::LaboratoryHead))) {
+        if ($user !== null && ($user->hasRole(RoleName::DepartmentHead) || $user->hasRole(RoleName::LaboratoryHead))) {
             $laboratoryIds = app(AccessScope::class)->laboratoryIds($user);
             $withinScope = fn (Builder $query) => $query->whereIn('laboratory_id', $laboratoryIds);
             $equipmentId->where($withinScope);

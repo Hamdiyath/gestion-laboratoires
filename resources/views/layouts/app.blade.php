@@ -20,7 +20,7 @@
             ['Consommables', '/inventory/consumables', $managers],
             ['Import / Export Excel', '/inventory/excel', $managers],
             ['Travaux pratiques', '/tp-sessions', $all],
-            ['Incidents', '/incidents', ['department_head', 'laboratory_head', 'teacher', 'class_head', 'technical_admin']],
+            ['Incidents', '/incidents', $all],
             ['Rapports', '#', ['department_head', 'laboratory_head', 'class_head']],
             ['États de besoins', '/reports/needs', $managers],
             ['Consultation', '/search', $all],
