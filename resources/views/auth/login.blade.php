@@ -30,6 +30,10 @@
                 <p class="mt-2 text-slate-500">Utilisez le compte fourni par l’administrateur.</p>
             </div>
 
+            @if(session('status'))
+                <p role="status" class="mt-6 rounded-xl bg-blue-50 px-4 py-3 text-[#123c80]">{{ session('status') }}</p>
+            @endif
+
             <form method="POST" action="{{ route('login.store') }}" class="mt-8">
                 @csrf
 
@@ -57,6 +61,8 @@
 
                 <button type="submit" class="mt-6 w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#123c80] to-[#2563c9] py-3.5 text-base font-bold text-white shadow-lg hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563c9]">Se connecter</button>
             </form>
+
+            <p class="mt-6 text-center text-slate-500">Pas encore de compte ? <a href="{{ route('registration.create') }}" class="font-bold text-[#123c80] hover:underline">S’inscrire</a></p>
         </div>
     </main>
 
