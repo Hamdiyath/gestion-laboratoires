@@ -1,6 +1,6 @@
 @include('admin.partials.tabs')
 @php($field = 'mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900')
-<h1 class="mb-4 text-2xl font-bold text-[#0e3b2e]">{{ $title }}</h1>
+<h1 class="mb-4 text-2xl font-bold text-[#0e1f3b]">{{ $title }}</h1>
 
 <form method="POST" action="{{ $action }}" class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6">
     @csrf
@@ -50,7 +50,7 @@
     </div>
 
     <div class="mt-5 flex gap-3">
-        <button type="submit" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Enregistrer</button>
+        <button type="submit" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Enregistrer</button>
         <a href="{{ route($base.'.index') }}" class="rounded-lg border border-slate-300 px-5 py-2 text-slate-600">Annuler</a>
     </div>
 </form>

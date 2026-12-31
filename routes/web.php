@@ -10,7 +10,7 @@ Route::get('/', function () {
 });
 
 Route::view('/login', 'auth.login')->name('login');
-Route::view('/dashboard', 'dashboard')->middleware('auth')->name('dashboard');
+Route::get('/dashboard', \App\Http\Controllers\Reports\DashboardController::class)->middleware('auth')->name('dashboard');
 Route::middleware('auth')->group(base_path('routes/admin.php'));
 Route::middleware('auth')->group(base_path('routes/tp.php'));
 Route::middleware('auth')->group(base_path('routes/reports.php'));
