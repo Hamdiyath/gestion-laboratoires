@@ -12,7 +12,9 @@
     <div class="flex flex-wrap gap-2">
         <a href="{{ route('inventory.categories.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700">Catégories</a>
         <a href="{{ route('inventory.excel.index') }}" class="rounded-lg border border-[#12805c] px-4 py-2 font-semibold text-[#12805c]">Import / Export Excel</a>
-        <a href="{{ route('inventory.equipment.create') }}" class="rounded-lg bg-[#12805c] px-4 py-2 font-bold text-white">Ajouter un matériel</a>
+        @if ($canWrite ?? false)
+            <a href="{{ route('inventory.equipment.create') }}" class="rounded-lg bg-[#12805c] px-4 py-2 font-bold text-white">Ajouter un matériel</a>
+        @endif
     </div>
 </div>
 
@@ -53,9 +55,13 @@
                     <td class="px-3 py-3">{{ $item->price === null ? '—' : number_format((float) $item->price, 0, ',', ' ').' FCFA' }}</td>
                     <td class="px-3 py-3"><span class="rounded-full px-3 py-1 text-xs {{ $item->status === 'in_service' ? 'bg-emerald-100 text-emerald-800' : ($item->status === 'retired' ? 'bg-slate-100 text-slate-700' : 'bg-amber-100 text-amber-800') }}">{{ ['in_service' => 'En service', 'broken' => 'En panne', 'lost' => 'Perdu ou volé', 'retired' => 'Réformé'][$item->status] ?? $item->status }}</span></td>
                     <td class="whitespace-nowrap px-3 py-3">
-                        <a href="{{ route('inventory.equipment.edit', $item) }}" class="font-semibold text-[#12805c]">Modifier</a>
-                        @if($item->status !== 'retired')
-                            <form method="POST" action="{{ route('inventory.equipment.retire', $item) }}" class="ml-2 inline" onsubmit="return confirm('Réformer définitivement ce matériel ?')">@csrf<button class="text-slate-600">Réformer</button></form>
+                        @if ($canWrite ?? false)
+                            <a href="{{ route('inventory.equipment.edit', $item) }}" class="font-semibold text-[#12805c]">Modifier</a>
+                            @if($item->status !== 'retired')
+                                <form method="POST" action="{{ route('inventory.equipment.retire', $item) }}" class="ml-2 inline" onsubmit="return confirm('Réformer définitivement ce matériel ?')">@csrf<button class="text-slate-600">Réformer</button></form>
+                            @endif
+                        @else
+                            <span class="text-slate-400">—</span>
                         @endif
                     </td>
                 </tr>

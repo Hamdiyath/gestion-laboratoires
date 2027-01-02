@@ -27,7 +27,9 @@
                     <li><p class="font-medium">@if($update->to_status){{ $update->to_status->label() }}@elseif($update->update_type === 'action')Action enregistrée @else Commentaire @endif</p><p class="text-xs text-slate-500">{{ $update->created_at?->format('d/m/Y H:i') }} · {{ $update->author ? trim($update->author->first_name.' '.$update->author->name) : 'Compte supprimé' }}</p>@if($update->comment)<p class="mt-1 whitespace-pre-line">{{ $update->comment }}</p>@endif</li>
                 @endforeach
             </ol>
+            @can('comment', $incident)
             <form method="POST" action="{{ route('incidents.comments.store', $incident) }}" class="mt-5 border-t border-slate-100 pt-4">@csrf<label class="text-xs text-slate-600">Ajouter un commentaire<textarea name="comment" required maxlength="2000" rows="3" class="{{ $field }}"></textarea></label><label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="is_action" value="1"> Marquer comme action intermédiaire</label><button class="mt-3 rounded-lg border border-[#12805c] px-4 py-2 font-semibold text-[#12805c]">Ajouter</button></form>
+            @endcan
         </div>
     </section>
     <aside class="space-y-4">

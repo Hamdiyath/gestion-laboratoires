@@ -6,7 +6,9 @@
 @php($field = 'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <div><h1 class="text-2xl font-bold text-[#0e3b2e]">Incidents</h1><p class="mt-1 text-slate-500">Déclarations, suivi et résolution des incidents matériels.</p></div>
-    <a href="{{ route('incidents.create') }}" class="rounded-lg bg-[#12805c] px-4 py-2 font-bold text-white">Déclarer un incident</a>
+    @can('create', \App\Models\Incident::class)
+        <a href="{{ route('incidents.create') }}" class="rounded-lg bg-[#12805c] px-4 py-2 font-bold text-white">Déclarer un incident</a>
+    @endcan
 </div>
 @if(session('status'))<div class="mb-4 rounded-lg bg-emerald-50 p-3 text-emerald-800" role="status">{{ session('status') }}</div>@endif
 <form method="GET" class="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">

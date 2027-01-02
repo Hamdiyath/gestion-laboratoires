@@ -15,26 +15,32 @@ class ExcelPageController
     public function index(Request $request, InventoryAccess $access): View
     {
         return view('inventory.excel', [
-            'laboratories' => Laboratory::query()->whereIn('id', $access->labIds())->orderBy('name')->get(),
+            'laboratories' => Laboratory::query()->whereIn('id', $access->forRead()->labIds())->orderBy('name')->get(),
             'selectedLaboratoryId' => $request->integer('laboratory_id') ?: null,
             'datasets' => InventoryImport::HEADINGS,
             'labels' => ['equipment' => 'Matériel', 'consumables' => 'Consommables'],
+            'canExport' => $access->canExport(),
+            'canWrite' => $access->canWrite(),
         ]);
     }
 
     public function template(string $type, ExcelController $excelApi, InventoryAccess $access): BinaryFileResponse
     {
-        return $excelApi->template($type, $access);
+        abort_unless($access->canExport(), 403, 'Export non autorisé.');
+
+        return $excelApi->template($type, $access->forRead());
     }
 
     public function export(Request $request, string $type, ExcelController $excelApi, InventoryAccess $access): BinaryFileResponse
     {
-        return $excelApi->export($request, $type, $access);
+        abort_unless($access->canExport(), 403, 'Export non autorisé.');
+
+        return $excelApi->export($request, $type, $access->forRead());
     }
 
     public function import(Request $request, string $type, ExcelController $excelApi, InventoryAccess $access): RedirectResponse
     {
-        $result = $excelApi->import($request, $type, $access)->getData(true);
+        $result = $excelApi->import($request, $type, $access->forWrite())->getData(true);
 
         return redirect()->route('inventory.excel.index')->with('importResult', [
             'type' => $type,
