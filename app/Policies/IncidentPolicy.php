@@ -8,11 +8,15 @@ use App\Models\User;
 use App\Services\Auth\AccessScope;
 use Illuminate\Auth\Access\Response;
 
+/**
+ * Droits sur les incidents (CDC §6.4) : administrateur R ; chef de laboratoire
+ * C + R + U + V ; professeur, chef de département et responsable de filière/classe C + R.
+ */
 class IncidentPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active && $this->hasIncidentAccess($user);
+        return $user->is_active && ($user->hasRole(RoleName::TechnicalAdmin) || $this->canDeclare($user));
     }
 
     public function view(User $user, Incident $incident): Response
@@ -24,20 +28,12 @@ class IncidentPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_active && $this->hasIncidentAccess($user);
+        return $user->is_active && $this->canDeclare($user);
     }
 
     public function handle(User $user, Incident $incident): bool
     {
-        if (! $user->is_active) {
-            return false;
-        }
-
-        if ($user->hasRole(RoleName::TechnicalAdmin)) {
-            return true;
-        }
-
-        if (! $user->hasRole(RoleName::DepartmentHead) && ! $user->hasRole(RoleName::LaboratoryHead)) {
+        if (! $user->is_active || ! $user->hasRole(RoleName::LaboratoryHead)) {
             return false;
         }
 
@@ -46,12 +42,17 @@ class IncidentPolicy
 
     public function comment(User $user, Incident $incident): bool
     {
-        return $this->view($user, $incident)->allowed();
+        return $user->is_active
+            && $this->canDeclare($user)
+            && $this->view($user, $incident)->allowed();
     }
 
-    private function hasIncidentAccess(User $user): bool
+    /**
+     * Rôles métier qui déclarent un incident. L'administrateur technique n'en fait pas partie : il lit seulement.
+     */
+    private function canDeclare(User $user): bool
     {
-        foreach (RoleName::cases() as $role) {
+        foreach ([RoleName::DepartmentHead, RoleName::LaboratoryHead, RoleName::Teacher, RoleName::ClassHead] as $role) {
             if ($user->hasRole($role)) {
                 return true;
             }

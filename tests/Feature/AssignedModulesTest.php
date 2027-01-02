@@ -6,6 +6,7 @@ use App\Enums\IncidentStatus;
 use App\Enums\RoleName;
 use App\Models\Department;
 use App\Models\Equipment;
+use App\Models\Filiere;
 use App\Models\Incident;
 use App\Models\Laboratory;
 use App\Models\Unit;
@@ -122,11 +123,107 @@ class AssignedModulesTest extends TestCase
         $this->assertDatabaseHas('stock_movements', ['consumable_id' => $consumableId, 'type' => 'usage']);
     }
 
-    public function test_teacher_cannot_open_inventory_management_screen(): void
+    public function test_teacher_and_class_head_can_read_inventory_screens_without_management_actions(): void
     {
-        $teacher = User::factory()->withRole(RoleName::Teacher)->create();
+        [$laboratory] = $this->createLaboratoryHead();
+        $equipment = Equipment::create([
+            'laboratory_id' => $laboratory->id,
+            'name' => 'Oscilloscope du département',
+            'inventory_code' => 'OSC-READ-01',
+            'status' => 'in_service',
+        ]);
+        $readers = [
+            User::factory()->withRole(RoleName::Teacher)->create(['department_id' => $laboratory->department_id]),
+            User::factory()->withRole(RoleName::ClassHead)->create(['department_id' => $laboratory->department_id]),
+        ];
 
-        $this->actingAs($teacher)->get(route('inventory.equipment.index'))->assertForbidden();
+        foreach ($readers as $reader) {
+            $this->actingAs($reader)->get(route('inventory.equipment.index'))
+                ->assertOk()
+                ->assertSee('Oscilloscope du département')
+                ->assertDontSee('Ajouter un matériel');
+
+            $this->actingAs($reader)->get(route('inventory.equipment.show', $equipment))
+                ->assertOk()
+                ->assertSee('Fiche détaillée')
+                ->assertDontSee('Modifier la fiche');
+
+            $this->actingAs($reader)->get(route('inventory.consumables.index'))
+                ->assertOk()
+                ->assertDontSee('Ajouter un consommable');
+
+            $this->actingAs($reader)->get(route('inventory.excel.index'))
+                ->assertOk()
+                ->assertDontSee('Télécharger le modèle')
+                ->assertDontSee('Importer');
+
+            $this->actingAs($reader)->get(route('inventory.equipment.create'))->assertForbidden();
+            $this->actingAs($reader)->post(route('inventory.equipment.store'), [
+                'laboratory_id' => $laboratory->id,
+                'name' => 'Tentative interdite',
+                'inventory_code' => 'TRY-READ-01',
+                'status' => 'in_service',
+            ])->assertForbidden();
+            $this->actingAs($reader)->get(route('inventory.excel.export', 'equipment'))->assertForbidden();
+        }
+
+        $this->assertDatabaseMissing('equipment', ['inventory_code' => 'TRY-READ-01']);
+    }
+
+    public function test_technical_admin_and_department_head_read_inventory_without_writing(): void
+    {
+        [$laboratory] = $this->createLaboratoryHead();
+        $equipment = Equipment::create([
+            'laboratory_id' => $laboratory->id,
+            'name' => 'Oscilloscope en lecture',
+            'inventory_code' => 'OSC-LECT-01',
+            'status' => 'in_service',
+        ]);
+        $admin = User::factory()->withRole(RoleName::TechnicalAdmin)->create();
+        $departmentHead = User::factory()->withRole(RoleName::DepartmentHead)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+
+        foreach ([$admin, $departmentHead] as $reader) {
+            $this->actingAs($reader)->get(route('inventory.equipment.index'))
+                ->assertOk()
+                ->assertSee('Oscilloscope en lecture')
+                ->assertDontSee('Ajouter un matériel');
+
+            $this->actingAs($reader)->get(route('inventory.equipment.show', $equipment))
+                ->assertOk()
+                ->assertDontSee('Modifier la fiche');
+
+            $this->actingAs($reader)->get(route('inventory.consumables.index'))->assertOk();
+            $this->actingAs($reader)->get(route('inventory.excel.index'))->assertOk();
+
+            $this->actingAs($reader)->get(route('inventory.equipment.create'))->assertForbidden();
+            $this->actingAs($reader)->post(route('inventory.equipment.store'), [
+                'laboratory_id' => $laboratory->id,
+                'name' => 'Tentative interdite',
+                'inventory_code' => 'TRY-LECT-01',
+                'status' => 'in_service',
+            ])->assertForbidden();
+            $this->actingAs($reader)->put(route('inventory.equipment.update', $equipment), [
+                'laboratory_id' => $laboratory->id,
+                'name' => 'Nom modifié',
+                'inventory_code' => 'OSC-LECT-01',
+                'status' => 'in_service',
+            ])->assertForbidden();
+            $this->actingAs($reader)->post(route('inventory.equipment.retire', $equipment))->assertForbidden();
+            $this->actingAs($reader)->get(route('inventory.consumables.create'))->assertForbidden();
+            $this->actingAs($reader)->post(route('inventory.excel.import', 'equipment'), [])->assertForbidden();
+        }
+
+        $this->assertDatabaseHas('equipment', [
+            'id' => $equipment->id,
+            'name' => 'Oscilloscope en lecture',
+            'status' => 'in_service',
+        ]);
+        $this->assertDatabaseMissing('equipment', ['inventory_code' => 'TRY-LECT-01']);
+
+        $this->actingAs($admin)->get(route('inventory.excel.export', 'equipment'))->assertDownload('equipment.xlsx');
+        $this->actingAs($departmentHead)->get(route('inventory.excel.export', 'equipment'))->assertForbidden();
     }
 
     public function test_teacher_can_report_incident_by_inventory_code_without_inventory_listing(): void
@@ -336,6 +433,181 @@ class AssignedModulesTest extends TestCase
         $this->actingAs($manager)->get(route('incidents.index', ['search' => '%']))
             ->assertOk()
             ->assertDontSee('INC-LIT-0001');
+    }
+
+    public function test_technical_admin_can_read_incidents_but_not_declare_comment_or_resolve_them(): void
+    {
+        [$laboratory] = $this->createLaboratoryHead();
+        $admin = User::factory()->withRole(RoleName::TechnicalAdmin)->create();
+        $reporter = User::factory()->withRole(RoleName::Teacher)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+        $equipment = Equipment::create([
+            'laboratory_id' => $laboratory->id,
+            'name' => 'Matériel suivi',
+            'inventory_code' => 'MAT-ADMIN-01',
+            'status' => 'broken',
+        ]);
+        $incident = Incident::create([
+            'code' => 'INC-ADMIN-0001',
+            'equipment_id' => $equipment->id,
+            'laboratory_id' => $laboratory->id,
+            'reported_by' => $reporter->id,
+            'type' => 'breakdown',
+            'severity' => 'high',
+            'status' => IncidentStatus::Unresolved,
+            'occurred_on' => today()->toDateString(),
+            'description' => 'Panne constatée pendant une séance de TP.',
+        ]);
+        $resolution = [
+            'status' => 'resolved',
+            'resolution' => 'Solution interdite à l’administrateur technique.',
+            'equipment_outcome' => 'in_service',
+        ];
+
+        $this->actingAs($admin)->get(route('incidents.index'))
+            ->assertOk()
+            ->assertSee('INC-ADMIN-0001')
+            ->assertDontSee('Déclarer un incident');
+        $this->actingAs($admin)->get(route('incidents.show', $incident))->assertOk();
+        $this->actingAs($admin)->get(route('incidents.create'))->assertForbidden();
+        $this->actingAs($admin)->post(route('incidents.store'), [
+            'equipment_id' => $equipment->id,
+            'type' => 'breakdown',
+            'occurred_on' => today()->toDateString(),
+            'description' => 'Déclaration interdite à l’administrateur technique.',
+        ])->assertForbidden();
+        $this->actingAs($admin)->patch(route('incidents.status.update', $incident), $resolution)->assertForbidden();
+        $this->actingAs($admin)->post(route('incidents.comments.store', $incident), [
+            'comment' => 'Commentaire interdit à l’administrateur technique.',
+        ])->assertForbidden();
+
+        Sanctum::actingAs($admin);
+        $this->getJson(route('api.incidents.index'))->assertOk();
+        $this->getJson(route('api.incidents.show', $incident))->assertOk();
+        $this->getJson(route('api.equipment.incidents.index', $equipment))->assertOk();
+        $this->postJson(route('api.incidents.store'), [
+            'equipment_id' => $equipment->id,
+            'type' => 'breakdown',
+            'occurred_on' => today()->toDateString(),
+            'description' => 'Déclaration API interdite à l’administrateur technique.',
+        ])->assertForbidden();
+        $this->patchJson(route('api.incidents.status.update', $incident), $resolution)->assertForbidden();
+
+        $this->assertDatabaseCount('incidents', 1);
+        $this->assertSame(IncidentStatus::Unresolved, $incident->fresh()->status);
+    }
+
+    public function test_department_head_cannot_resolve_an_incident(): void
+    {
+        [$laboratory] = $this->createLaboratoryHead();
+        $departmentHead = User::factory()->withRole(RoleName::DepartmentHead)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+        $reporter = User::factory()->withRole(RoleName::Teacher)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+        $incident = Incident::create([
+            'code' => 'INC-CD-0001',
+            'equipment_id' => Equipment::create([
+                'laboratory_id' => $laboratory->id,
+                'name' => 'Matériel du département',
+                'inventory_code' => 'MAT-CD-01',
+                'status' => 'broken',
+            ])->id,
+            'laboratory_id' => $laboratory->id,
+            'reported_by' => $reporter->id,
+            'type' => 'breakdown',
+            'severity' => 'high',
+            'status' => IncidentStatus::Unresolved,
+            'occurred_on' => today()->toDateString(),
+            'description' => 'Panne constatée pendant une séance de TP.',
+        ]);
+
+        $this->actingAs($departmentHead)->get(route('incidents.show', $incident))->assertOk();
+        $this->actingAs($departmentHead)->patch(route('incidents.status.update', $incident), [
+            'status' => 'resolved',
+            'resolution' => 'Solution tentée par le chef de département.',
+            'equipment_outcome' => 'in_service',
+        ])->assertForbidden();
+        $this->assertSame(IncidentStatus::Unresolved, $incident->fresh()->status);
+    }
+
+    public function test_class_head_can_read_incidents_of_their_department_and_not_other_departments(): void
+    {
+        [$laboratory] = $this->createLaboratoryHead();
+        $otherDepartment = Department::create([
+            'name' => 'Autre département',
+            'code' => 'DPT-AUTRE',
+            'is_active' => true,
+        ]);
+        $otherLaboratory = Laboratory::create([
+            'department_id' => $otherDepartment->id,
+            'name' => 'Laboratoire de l’autre département',
+            'code' => 'LAB-AUTRE',
+            'is_active' => true,
+        ]);
+        $classHead = User::factory()->withRole(RoleName::ClassHead)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+        $filiere = Filiere::create([
+            'department_id' => $laboratory->department_id,
+            'name' => 'Électronique',
+            'code' => 'ELN',
+            'is_active' => true,
+        ]);
+        $classHead->filieres()->attach($filiere->id);
+        $reporter = User::factory()->withRole(RoleName::Teacher)->create([
+            'department_id' => $laboratory->department_id,
+        ]);
+        $otherReporter = User::factory()->withRole(RoleName::Teacher)->create([
+            'department_id' => $otherDepartment->id,
+        ]);
+        $incident = Incident::create([
+            'code' => 'INC-RESP-0001',
+            'equipment_id' => Equipment::create([
+                'laboratory_id' => $laboratory->id,
+                'name' => 'Matériel du département',
+                'inventory_code' => 'MAT-RESP-01',
+                'status' => 'broken',
+            ])->id,
+            'laboratory_id' => $laboratory->id,
+            'reported_by' => $reporter->id,
+            'type' => 'breakdown',
+            'severity' => 'high',
+            'status' => IncidentStatus::Unresolved,
+            'occurred_on' => today()->toDateString(),
+            'description' => 'Panne constatée pendant une séance de TP.',
+        ]);
+        $otherIncident = Incident::create([
+            'code' => 'INC-RESP-0002',
+            'equipment_id' => Equipment::create([
+                'laboratory_id' => $otherLaboratory->id,
+                'name' => 'Matériel hors département',
+                'inventory_code' => 'MAT-RESP-02',
+                'status' => 'broken',
+            ])->id,
+            'laboratory_id' => $otherLaboratory->id,
+            'reported_by' => $otherReporter->id,
+            'type' => 'breakdown',
+            'severity' => 'high',
+            'status' => IncidentStatus::Unresolved,
+            'occurred_on' => today()->toDateString(),
+            'description' => 'Panne constatée dans un autre département.',
+        ]);
+
+        $this->actingAs($classHead)->get(route('incidents.index'))
+            ->assertOk()
+            ->assertSee('INC-RESP-0001')
+            ->assertDontSee('INC-RESP-0002');
+        $this->actingAs($classHead)->get(route('incidents.show', $incident))->assertOk();
+        $this->actingAs($classHead)->get(route('incidents.show', $otherIncident))->assertNotFound();
+        $this->actingAs($classHead)->patch(route('incidents.status.update', $incident), [
+            'status' => 'resolved',
+            'resolution' => 'Solution tentée par le responsable.',
+            'equipment_outcome' => 'in_service',
+        ])->assertForbidden();
+        $this->assertSame(IncidentStatus::Unresolved, $incident->fresh()->status);
     }
 
     /**

@@ -17,63 +17,70 @@ class ConsumablePageController
 {
     public function index(Request $request, ConsumableController $consumableApi, InventoryAccess $access): View
     {
-        $consumables = $consumableApi->index($request, $access);
+        $read = $access->forRead();
+        $consumables = $consumableApi->index($request, $read);
         $consumables->getCollection()->load(['laboratory', 'category', 'unit']);
 
         return view('inventory.consumables.index', [
             'consumables' => $consumables,
             'filters' => $request->only(['search', 'laboratory_id', 'category_id', 'low_stock', 'per_page']),
-            'laboratories' => Laboratory::query()->whereIn('id', $access->labIds())->orderBy('name')->get(),
+            'laboratories' => Laboratory::query()->whereIn('id', $read->labIds())->orderBy('name')->get(),
             'categories' => Category::query()->where('type', 'consumable')->where('is_active', true)->orderBy('name')->get(),
+            'canWrite' => $access->canWrite(),
         ]);
     }
 
     public function create(InventoryAccess $access): View
     {
+        $write = $access->forWrite();
+
         return view('inventory.consumables.form', [
             'consumable' => new Consumable,
-            ...$this->formOptions($access),
+            ...$this->formOptions($write),
         ]);
     }
 
     public function store(Request $request, ConsumableController $consumableApi, StockService $stock, InventoryAccess $access): RedirectResponse
     {
-        $consumableApi->store($request, $stock, $access);
+        $consumableApi->store($request, $stock, $access->forWrite());
 
         return redirect()->route('inventory.consumables.index')->with('status', 'Consommable ajouté à l’inventaire.');
     }
 
     public function edit(Consumable $consumable, ConsumableController $consumableApi, InventoryAccess $access): View
     {
-        $consumable = $consumableApi->show($consumable, $access);
+        $write = $access->forWrite();
+        $consumable = $consumableApi->show($consumable, $write);
 
         return view('inventory.consumables.form', [
             'consumable' => $consumable,
-            ...$this->formOptions($access),
+            ...$this->formOptions($write),
         ]);
     }
 
     public function update(Request $request, Consumable $consumable, ConsumableController $consumableApi, InventoryAccess $access): RedirectResponse
     {
-        $consumableApi->update($request, $consumable, $access);
+        $consumableApi->update($request, $consumable, $access->forWrite());
 
         return redirect()->route('inventory.consumables.index')->with('status', 'Fiche consommable mise à jour.');
     }
 
     public function show(Consumable $consumable, ConsumableController $consumableApi, InventoryAccess $access): View
     {
-        $consumable = $consumableApi->show($consumable, $access)->load('laboratory');
-        $movements = $consumableApi->movements($consumable, $access);
+        $read = $access->forRead();
+        $consumable = $consumableApi->show($consumable, $read)->load('laboratory');
+        $movements = $consumableApi->movements($consumable, $read);
 
         return view('inventory.consumables.show', [
             'consumable' => $consumable,
             'movements' => $movements,
+            'canWrite' => $access->canWrite(),
         ]);
     }
 
     public function move(Request $request, Consumable $consumable, ConsumableController $consumableApi, StockService $stock, InventoryAccess $access): RedirectResponse
     {
-        $consumableApi->move($request, $consumable, $stock, $access);
+        $consumableApi->move($request, $consumable, $stock, $access->forWrite());
 
         return redirect()->route('inventory.consumables.show', $consumable)->with('status', 'Mouvement de stock enregistré.');
     }

@@ -27,16 +27,20 @@
         <section class="rounded-xl border border-slate-200 bg-white p-5">
             <h2 class="text-lg font-bold text-[#0e3b2e]">{{ $labels[$type] }}</h2>
             <p class="mt-1 text-sm text-slate-500">Modèle XLSX : {{ implode(', ', $headings) }}</p>
-            <div class="mt-4 flex flex-wrap gap-2">
-                <a href="{{ route('inventory.excel.template', $type) }}" class="rounded-lg border border-[#12805c] px-4 py-2 text-sm font-semibold text-[#12805c]">Télécharger le modèle</a>
-                <a href="{{ route('inventory.excel.export', ['type' => $type, 'laboratory_id' => request('laboratory_id')]) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Exporter {{ $labels[$type] }}</a>
-            </div>
-            <form method="POST" action="{{ route('inventory.excel.import', $type) }}" enctype="multipart/form-data" class="mt-5 border-t border-slate-100 pt-4">
-                @csrf
-                <label class="grid gap-1 text-xs text-slate-600">Importer un fichier XLSX, XLS ou CSV<input type="file" name="file" required accept=".xlsx,.xls,.csv,.txt" class="{{ $field }}"></label>
-                <p class="mt-1 text-xs text-slate-500">Import immédiat ; le récapitulatif affichera les lignes acceptées et les erreurs.</p>
-                <button class="mt-3 rounded-lg bg-[#12805c] px-4 py-2 text-sm font-bold text-white">Importer {{ $labels[$type] }}</button>
-            </form>
+            @if ($canExport ?? false)
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <a href="{{ route('inventory.excel.template', $type) }}" class="rounded-lg border border-[#12805c] px-4 py-2 text-sm font-semibold text-[#12805c]">Télécharger le modèle</a>
+                    <a href="{{ route('inventory.excel.export', ['type' => $type, 'laboratory_id' => request('laboratory_id')]) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Exporter {{ $labels[$type] }}</a>
+                </div>
+            @endif
+            @if ($canWrite ?? false)
+                <form method="POST" action="{{ route('inventory.excel.import', $type) }}" enctype="multipart/form-data" class="mt-5 border-t border-slate-100 pt-4">
+                    @csrf
+                    <label class="grid gap-1 text-xs text-slate-600">Importer un fichier XLSX, XLS ou CSV<input type="file" name="file" required accept=".xlsx,.xls,.csv,.txt" class="{{ $field }}"></label>
+                    <p class="mt-1 text-xs text-slate-500">Import immédiat ; le récapitulatif affichera les lignes acceptées et les erreurs.</p>
+                    <button class="mt-3 rounded-lg bg-[#12805c] px-4 py-2 text-sm font-bold text-white">Importer {{ $labels[$type] }}</button>
+                </form>
+            @endif
         </section>
     @endforeach
 </div>

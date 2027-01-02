@@ -95,8 +95,11 @@ class Incident extends Model
     }
 
     /**
-     * Managers see incidents from their laboratories; other users see incidents they reported.
-     * Technical administrators can see every incident.
+     * CDC §6.4 : l'administrateur technique lit tous les incidents (R). Le chef de
+     * laboratoire lit ceux de ses laboratoires et le chef de département ceux de son
+     * département. Le responsable de filière/classe lit ceux de son département (ses
+     * filières et classes y sont rattachées). Les autres utilisateurs lisent les
+     * incidents qu'ils ont déclarés.
      *
      * @param  Builder<self>  $query
      * @return Builder<self>
@@ -109,6 +112,13 @@ class Incident extends Model
         }
 
         $laboratoryIds = app(AccessScope::class)->laboratoryIds($user);
+
+        if ($user->hasRole(RoleName::ClassHead) && $user->department_id !== null) {
+            $laboratoryIds = array_values(array_unique(array_merge(
+                $laboratoryIds,
+                Laboratory::query()->where('department_id', $user->department_id)->pluck('id')->all(),
+            )));
+        }
 
         return $query->where(fn (Builder $query) => $query
             ->whereIn('laboratory_id', $laboratoryIds)
