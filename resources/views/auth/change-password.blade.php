@@ -5,13 +5,13 @@
 @section('content')
 @php($field = 'mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900')
 <div class="mx-auto max-w-lg">
-    <h1 class="mb-4 text-2xl font-bold text-[#0e3b2e]">Changer mon mot de passe</h1>
+    <h1 class="mb-4 text-2xl font-bold text-[#0e1f3b]">Changer mon mot de passe</h1>
 
     @if($forced)
         <p role="alert" class="mb-4 rounded-lg bg-amber-100 px-4 py-3 text-amber-800">Vous devez choisir un nouveau mot de passe avant de continuer.</p>
     @endif
     @if(session('status'))
-        <p role="status" class="mb-4 rounded-lg bg-emerald-100 px-4 py-3 text-emerald-800">{{ session('status') }}</p>
+        <p role="status" class="mb-4 rounded-lg bg-blue-100 px-4 py-3 text-blue-800">{{ session('status') }}</p>
     @endif
     @if(session('warning'))
         <p role="alert" class="mb-4 rounded-lg bg-amber-100 px-4 py-3 text-amber-800">{{ session('warning') }}</p>
@@ -35,7 +35,7 @@
         </label>
 
         <div class="mt-5 flex gap-3">
-            <button type="submit" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Enregistrer</button>
+            <button type="submit" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Enregistrer</button>
             @unless($forced)
                 <a href="{{ url('/dashboard') }}" class="rounded-lg border border-slate-300 px-5 py-2 text-slate-600">Annuler</a>
             @endunless

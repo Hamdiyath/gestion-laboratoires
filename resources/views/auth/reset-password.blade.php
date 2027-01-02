@@ -6,8 +6,8 @@
     <title>{{ $title }} - Gestion des laboratoires</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="grid min-h-screen bg-[#f4f7f5] text-sm text-slate-900 md:grid-cols-2">
-    <section class="bg-[#0e3b2e] p-8 text-emerald-100 md:p-20">
+<body class="grid min-h-screen bg-[#f4f5f7] text-sm text-slate-900 md:grid-cols-2">
+    <section class="bg-[#0e1f3b] p-8 text-blue-100 md:p-20">
         <div class="flex items-center gap-3">
             <img src="{{ asset('images/logo1.png') }}" alt="Logo INSTI" class="size-16 rounded bg-white object-contain">
             INSTI-Lokossa
@@ -21,7 +21,7 @@
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             <input type="hidden" name="email" value="{{ $email }}">
-            <h2 class="text-2xl font-bold text-[#0e3b2e]">{{ $title }}</h2>
+            <h2 class="text-2xl font-bold text-[#0e1f3b]">{{ $title }}</h2>
 
             @error('email')
                 <p role="alert" class="mt-3 text-xs text-red-600">{{ $message }}</p>
@@ -37,7 +37,7 @@
                 <input type="password" name="password_confirmation" autocomplete="new-password" required class="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
             </label>
 
-            <button type="submit" class="mt-6 w-full rounded-lg bg-[#12805c] py-2.5 font-bold text-white">Enregistrer</button>
+            <button type="submit" class="mt-6 w-full rounded-lg bg-[#123c80] py-2.5 font-bold text-white">Enregistrer</button>
         </form>
     </section>
 </body>

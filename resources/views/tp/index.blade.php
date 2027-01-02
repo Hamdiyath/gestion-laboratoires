@@ -3,30 +3,90 @@
 @section('title', 'Travaux pratiques')
 
 @section('content')
-{{-- Données d'exemple, à remplacer par celles du contrôleur --}}
+@php($field = 'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold text-[#0e3b2e]">Planning des travaux pratiques</h1>
+    <h1 class="text-2xl font-bold text-[#0e1f3b]">Planning des travaux pratiques</h1>
     <div class="flex gap-3">
-        <a href="{{ url('/tp-sessions/history') }}" class="rounded-lg border border-[#12805c] px-5 py-2 font-bold text-[#12805c]">Historique</a>
-        <a href="{{ url('/tp-sessions/create') }}" class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Programmer un TP</a>
+        <a href="{{ route('tp-sessions.history') }}" class="rounded-lg border border-[#123c80] px-5 py-2 font-bold text-[#123c80]">Historique</a>
+        @if(auth()->user()->hasRole(\App\Enums\RoleName::Teacher))
+            <a href="{{ route('tp-sessions.create') }}" class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Programmer un TP</a>
+        @endif
     </div>
 </div>
+
+@if(session('status'))
+    <p role="status" class="mb-4 rounded-lg bg-blue-100 px-4 py-3 text-blue-800">{{ session('status') }}</p>
+@endif
+
 <form class="mb-4 flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-5">
-    <select name="period" aria-label="Vue" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"><option value="day">Jour</option><option value="week" selected>Semaine</option><option value="month">Mois</option></select>
-    <input type="date" name="date" aria-label="Date" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900">
-    <select name="laboratory_id" aria-label="Laboratoire" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"><option value="">Tous les laboratoires</option></select>
-    <select name="filiere_id" aria-label="Filière" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"><option value="">Toutes les filières</option></select>
-    <select name="classe_id" aria-label="Classe" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"><option value="">Toutes les classes</option></select>
-    <select name="teacher_id" aria-label="Professeur" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"><option value="">Tous les professeurs</option></select>
-    <button class="rounded-lg bg-[#12805c] px-5 py-2 font-bold text-white">Filtrer</button>
+    <select name="period" aria-label="Vue" class="{{ $field }}">
+        @foreach(['day' => 'Jour', 'week' => 'Semaine', 'month' => 'Mois'] as $value => $label)
+            <option value="{{ $value }}" @selected(($filters['period'] ?? 'week') === $value)>{{ $label }}</option>
+        @endforeach
+    </select>
+    <input type="date" name="date" value="{{ $filters['date'] ?? '' }}" aria-label="Date" class="{{ $field }}">
+    @foreach([['laboratory_id', 'Tous les laboratoires', $laboratories], ['filiere_id', 'Toutes les filières', $filieres], ['classe_id', 'Toutes les classes', $classes], ['teacher_id', 'Tous les professeurs', $teachers]] as [$name, $all, $options])
+        <select name="{{ $name }}" aria-label="{{ $all }}" class="{{ $field }}">
+            <option value="">{{ $all }}</option>
+            @foreach($options as $option)
+                <option value="{{ $option->id }}" @selected(($filters[$name] ?? '') == $option->id)>{{ $option->name }}</option>
+            @endforeach
+        </select>
+    @endforeach
+    <button class="rounded-lg bg-[#123c80] px-5 py-2 font-bold text-white">Filtrer</button>
 </form>
+
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-5">
     <table class="w-full text-left">
-        <thead class="bg-[#f4f7f5] text-xs text-slate-500"><tr><th class="px-3 py-2">Code</th><th class="px-3 py-2">Intitulé</th><th class="px-3 py-2">Professeur</th><th class="px-3 py-2">Laboratoire</th><th class="px-3 py-2">Classe</th><th class="px-3 py-2">Date et heure</th><th class="px-3 py-2">État</th><th class="px-3 py-2">Actions</th></tr></thead>
+        <thead class="bg-[#f4f5f7] text-xs text-slate-500">
+            <tr>
+                @foreach(['Code', 'Intitulé', 'Professeur', 'Laboratoire', 'Classe', 'Date et heure', 'État', 'Actions'] as $heading)
+                    <th class="px-3 py-2">{{ $heading }}</th>
+                @endforeach
+            </tr>
+        </thead>
         <tbody>
-            <tr class="border-b border-slate-100"><td class="px-3 py-3">TP-2026-0001</td><td class="px-3 py-3">Circuits logiques</td><td class="px-3 py-3">M. Hounkpatin</td><td class="px-3 py-3">Labo Élec 1</td><td class="px-3 py-3">GEI-IT 3</td><td class="px-3 py-3">28/12/2026, 08:00 à 10:00</td><td class="px-3 py-3">Programmée</td><td class="px-3 py-3"><button type="button" class="mr-2 text-[#12805c]">Valider</button> <a href="{{ url('/tp-sessions/edit') }}" class="mr-2 text-[#12805c]">Modifier</a> <button type="button" class="mr-2 text-[#12805c]">Annuler</button></td></tr>
-            <tr class="border-b border-slate-100"><td class="px-3 py-3">TP-2026-0002</td><td class="px-3 py-3">Mesures électriques</td><td class="px-3 py-3">M. Dossou</td><td class="px-3 py-3">Labo Élec 2</td><td class="px-3 py-3">GEI-EE 3</td><td class="px-3 py-3">29/12/2026, 14:00 à 16:00</td><td class="px-3 py-3">Validée</td><td class="px-3 py-3"><a href="{{ url('/tp-sessions/report') }}" class="text-[#12805c]">Rapport</a> <button type="button" class="mr-2 text-[#12805c]">Dupliquer</button></td></tr>
+            @forelse($sessions as $session)
+                <tr class="border-b border-slate-100">
+                    <td class="px-3 py-3">{{ $session->code }}</td>
+                    <td class="px-3 py-3">{{ $session->title }}
+                        @php($prevus = $session->plannedEquipment->pluck('name')->concat($session->plannedConsumables->map(fn ($item) => $item->name.' : '.(float) $item->pivot->quantity.' '.$item->unit?->name)))
+                        @if($prevus->isNotEmpty())<span class="block text-xs text-slate-500">Prévu : {{ $prevus->implode(', ') }}</span>@endif
+                    </td>
+                    <td class="px-3 py-3">{{ $session->teacher->name }} {{ $session->teacher->first_name }}</td>
+                    <td class="px-3 py-3">{{ $session->laboratory->name }}</td>
+                    <td class="px-3 py-3">{{ $session->classe->name }}</td>
+                    <td class="px-3 py-3">{{ $session->date->format('d/m/Y') }}, {{ substr($session->start_time, 0, 5) }} à {{ substr($session->end_time, 0, 5) }}</td>
+                    <td class="px-3 py-3">{{ $session->status->label() }}</td>
+                    <td class="px-3 py-3">
+                        @php($manages = in_array($session->laboratory_id, app(\App\Services\Auth\AccessScope::class)->laboratoryIds(auth()->user())))
+                        @if($manages && $session->status === \App\Enums\TpStatus::Planned)
+                            <form method="POST" action="{{ route('tp-sessions.approval', $session) }}" class="mb-2">
+                                @csrf
+                                <button class="font-bold text-[#123c80]">Valider</button>
+                            </form>
+                        @endif
+                        @if($session->teacher_id === auth()->id() && $session->status === \App\Enums\TpStatus::Approved && $session->date->toDateString() <= now('Africa/Porto-Novo')->toDateString())
+                            <a href="{{ route('tp-sessions.report', $session) }}" class="mb-2 block font-bold text-[#123c80]">Rapport</a>
+                        @endif
+                        @if($session->teacher_id === auth()->id())
+                            <a href="{{ route('tp-sessions.edit', $session) }}" class="mr-2 text-[#123c80]">Modifier</a>
+                            <a href="{{ route('tp-sessions.duplicate', $session) }}" class="text-[#123c80]">Dupliquer</a>
+                        @endif
+                        @if(($manages || $session->teacher_id === auth()->id()) && in_array($session->status, [\App\Enums\TpStatus::Planned, \App\Enums\TpStatus::Approved]))
+                            <form method="POST" action="{{ route('tp-sessions.cancel', $session) }}" class="flex gap-2" onsubmit="return confirm('Annuler cette séance ?')">
+                                @csrf
+                                <input name="cancelled_reason" required maxlength="500" placeholder="Motif" aria-label="Motif d’annulation" class="w-36 rounded-lg border border-slate-200 px-2 py-1">
+                                <button class="text-red-600">Annuler</button>
+                            </form>
+                        @endif
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="8" class="px-3 py-3">Aucune séance pour ces critères.</td></tr>
+            @endforelse
         </tbody>
     </table>
+    <div class="mt-3">{{ $sessions->links() }}</div>
 </div>
 @endsection

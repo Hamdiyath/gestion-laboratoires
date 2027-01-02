@@ -6,6 +6,8 @@
     @include('admin.partials.ref-list', [
         'title' => 'Laboratoires',
         'base' => 'admin.laboratories',
+        'canCreate' => app(\App\Services\Referentials\LaboratoryService::class)->canCreate(auth()->user()),
+        'canManage' => fn ($item) => app(\App\Services\Referentials\LaboratoryService::class)->canManage(auth()->user(), $item),
         'columns' => [
             'Code' => fn ($item) => $item->code,
             'Nom' => fn ($item) => $item->name,
